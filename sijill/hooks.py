@@ -20,6 +20,10 @@ add_to_apps_screen = [
 	}
 ]
 
+# Desk only: decode the boot copy of Currency symbols stored as "&#x20C1;" (see sijill/boot.py).
+# Remove when upstream fixes frappe/frappe#48785 (docs/releases/KNOWN-ISSUES.md).
+boot_session = "sijill.boot.unescape_currency_symbols"
+
 fixtures = [
 	{
 		"dt": "Custom Field",
