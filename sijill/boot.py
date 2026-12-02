@@ -9,7 +9,8 @@ A site may store a symbol as a numeric character reference, for example the Saud
 then show the reference literally, while HTML places render the sign.
 
 This hook changes only the copy of the Currency rows that frappe.boot.load_currency_docs sends to
-the browser. The stored Currency record, server-side prints, PDFs and ZATCA XML are not changed.
+the browser. The stored Currency record, server-side prints and PDFs and ZATCA XML are not changed. Prints built
+in the browser (Query Report Print/PDF) use the boot copy and show the same sign as the character.
 
 REMOVE THIS HOOK when the stored symbol is the plain character, or when Frappe renders the symbol
 in text widgets (upstream issue frappe/frappe#48785; see docs/releases/KNOWN-ISSUES.md).

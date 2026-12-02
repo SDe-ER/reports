@@ -11,7 +11,7 @@ All notable changes to Sijill are recorded here. The format follows
 ### Fixed
 - Desk: a Currency symbol stored as an HTML character reference (the Saudi Riyal sign `&#x20C1;`) no longer shows as
   literal text in the Customer and Supplier Overview cards and charts and in the Project Costing tab. A `boot_session`
-  hook decodes the symbol only in the copy sent to the browser; the stored Currency, prints, PDFs and ZATCA XML are
+  hook decodes the symbol only in the copy sent to the browser; the stored Currency, server-side prints and PDFs and ZATCA XML are
   unchanged. Temporary: remove it when [frappe/frappe#48785](https://github.com/frappe/frappe/issues/48785) is fixed
   (see [docs/releases/KNOWN-ISSUES.md](docs/releases/KNOWN-ISSUES.md)).
 
