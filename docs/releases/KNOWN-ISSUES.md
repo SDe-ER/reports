@@ -8,7 +8,7 @@
   Project Costing tab). Grids, reports and prints show the sign.
 - Workaround in Sijill: the `boot_session` hook `sijill.boot.unescape_currency_symbols` decodes numeric character
   references in the copy of the Currency rows sent to the browser. It changes nothing stored: the Currency record,
-  server-side prints, PDFs and ZATCA XML stay as they are. Values that would decode to markup characters are left
-  unchanged.
+  server-side prints, PDFs and ZATCA XML stay as they are. Each reference is decoded on its own; a reference that would
+  decode to a markup character (`< > & " '`), a control character or an invalid code point stays as written.
 - **Remove the hook** (`sijill/hooks.py` `boot_session`, `sijill/boot.py`, `sijill/tests/test_boot.py`) when the upstream
   issue is fixed in the Frappe version the site runs, or when the stored symbol is changed to the plain character.

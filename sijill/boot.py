@@ -17,9 +17,18 @@ in text widgets (upstream issue frappe/frappe#48785; see docs/releases/KNOWN-ISS
 
 import html
 import re
+import unicodedata
 
 _NUMERIC_REFERENCE = re.compile(r"&#(?:[xX][0-9a-fA-F]+|[0-9]+);")
 _MARKUP = frozenset("<>&\"'")
+
+
+def _decode(match):
+	"""Decode one numeric reference; keep it as written if the result is unsafe or not a real character."""
+	char = html.unescape(match.group(0))
+	if len(char) != 1 or char in _MARKUP or char == "�" or unicodedata.category(char) in ("Cc", "Cs"):
+		return match.group(0)
+	return char
 
 
 def unescape_currency_symbols(bootinfo):
@@ -28,10 +37,7 @@ def unescape_currency_symbols(bootinfo):
 		if doc.get("doctype") != ":Currency":
 			continue
 		symbol = doc.get("symbol")
-		if not symbol or "&#" not in symbol:
-			continue
-		decoded = _NUMERIC_REFERENCE.sub(lambda match: html.unescape(match.group(0)), symbol)
-		# Keep the stored text if decoding would produce markup characters: HTML places insert the
-		# symbol unescaped, so a decoded "<" or "&" must never reach them.
-		if _MARKUP.isdisjoint(decoded):
-			doc["symbol"] = decoded
+		if symbol and "&#" in symbol:
+			# HTML places insert the symbol unescaped, so a reference that decodes to "<", "&", a quote,
+			# a control character or U+FFFD stays as written; every other reference is decoded.
+			doc["symbol"] = _NUMERIC_REFERENCE.sub(_decode, symbol)
