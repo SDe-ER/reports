@@ -29,7 +29,7 @@ IN_FIELDS = [
 
 
 def _counts(doctype, field):
-	rows = frappe.get_list(doctype, fields=[field, "count(name) as count"], group_by=field)
+	rows = frappe.get_list(doctype, fields=[field, {"COUNT": "name", "as": "count"}], group_by=field)
 	return {row[field]: row["count"] for row in rows}
 
 
