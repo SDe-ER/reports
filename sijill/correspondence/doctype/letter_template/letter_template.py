@@ -4,18 +4,21 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import sanitize_html
 
 from sijill.correspondence.utils import (
 	PLACEHOLDERS,
 	get_template_context,
 	render_text,
 	sample_letter,
+	sanitize_body,
 	set_company,
 )
 
 
 class LetterTemplate(Document):
 	def validate(self):
+		sanitize_body(self, "body")
 		self.validate_renders()
 
 	def on_update(self):
@@ -91,7 +94,7 @@ def preview(
 			"party_name": values["party_name"],
 			"attention": values["attention"],
 			"subject": render_text(subject, context, as_html=False) or values["subject"],
-			"body": render_text(body, context),
+			"body": sanitize_html(render_text(body, context), always_sanitize=True),
 			"has_amounts": frappe.db.get_value("Letter Type", letter_type, "has_amounts")
 			if letter_type
 			else 0,

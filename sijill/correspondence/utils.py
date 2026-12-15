@@ -8,7 +8,7 @@ import re
 
 import frappe
 from frappe import _
-from frappe.utils import escape_html, flt, fmt_money, formatdate
+from frappe.utils import escape_html, flt, fmt_money, formatdate, sanitize_html
 
 PARTY_NAME_FIELD = {
 	"Customer": "customer_name",
@@ -58,6 +58,13 @@ def set_company(doc):
 		)
 
 
+def sanitize_body(doc, fieldname):
+	"""Frappe leaves a value that parses as JSON unsanitised, and a quoted string is valid JSON. Letter text is
+	printed as HTML, for our managers and for customers, so it is always sanitised."""
+	if doc.get(fieldname):
+		doc.set(fieldname, sanitize_html(doc.get(fieldname), always_sanitize=True))
+
+
 def validate_party(doc):
 	"""Party Type is optional (a name may be typed), but when given it must be a Customer, Supplier or Employee
 	that exists, and Party Name is taken from it when empty."""
@@ -94,14 +101,19 @@ def _money(value, currency):
 def get_template_context(letter: dict) -> dict:
 	"""Values a template may use, all as plain display text (render_text escapes them for HTML). Only the fields
 	listed in PLACEHOLDERS are exposed: a template never gets the document object or any other data."""
-	letter = frappe._dict(letter or {})
+	# the letter comes from the browser: a list or dict in a link field would be used as a database filter
+	letter = frappe._dict({k: v for k, v in (letter or {}).items() if not isinstance(v, list | dict)})
 	currency = letter.currency or (
 		letter.company and frappe.get_cached_value("Company", letter.company, "default_currency")
 	)
 	total, paid = flt(letter.total_amount), flt(letter.paid_amount)
 	project_name = letter.project_name
 	if letter.project and not project_name:
-		project_name = frappe.db.get_value("Project", letter.project, "project_name")
+		project_name = letter.project
+		if frappe.db.exists("Project", letter.project) and frappe.has_permission(
+			"Project", "read", letter.project
+		):
+			project_name = frappe.db.get_value("Project", letter.project, "project_name")
 	values = {
 		"party_name": letter.party_name,
 		"attention": letter.attention,

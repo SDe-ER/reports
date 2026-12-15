@@ -83,7 +83,9 @@ frappe.ui.form.on("Outgoing Letter", {
 // The template is applied as soon as the letter type is chosen, before most values are entered. While nobody has
 // edited its text, fill it again when one of those values changes.
 const rerender = frappe.utils.debounce((frm) => {
-	if (frm.doc.letter_template && is_untouched(frm)) apply_template(frm);
+	if (!frm.doc.letter_template || !is_untouched(frm)) return;
+	// a subject the user has written since stays
+	apply_template(frm, !!frm.__rendered.subject && !is_template_subject(frm));
 }, 400);
 const TEMPLATE_FIELDS = [
 	"company",
@@ -118,12 +120,21 @@ function set_balance(frm) {
 	frm.set_value("balance_amount", flt(frm.doc.total_amount) - flt(frm.doc.paid_amount));
 }
 
+// the body as the editor shows it, so a change of formatting counts as a change
+function editor_html(frm) {
+	const field = frm.fields_dict.body;
+	return field && field.quill ? field.get_input_value() : frm.doc.body || "";
+}
+
 // true while the body is exactly what the template gave
 function is_untouched(frm) {
 	const r = frm.__rendered;
-	return (
-		frm.doc.docstatus === 0 && !!r && r.docname === frm.doc.name && strip_html(frm.doc.body) === strip_html(r.body)
-	);
+	return frm.doc.docstatus === 0 && !!r && r.docname === frm.doc.name && editor_html(frm) === r.html;
+}
+
+function is_template_subject(frm) {
+	const r = frm.__rendered;
+	return !!r && r.docname === frm.doc.name && !!r.subject && r.subject === frm.doc.subject;
 }
 
 function confirm_template(frm) {
@@ -142,30 +153,36 @@ async function set_default_template(frm) {
 		type: "GET",
 		args: { letter_type: frm.doc.letter_type, language: frm.doc.language },
 	});
-	if (r.message) frm.set_value("letter_template", r.message);
+	if (r.message) {
+		frm.set_value("letter_template", r.message);
+	} else if (is_untouched(frm)) {
+		// no template for this type and language: do not leave the text of the previous one
+		const own_subject = frm.__rendered.own_subject;
+		const restore = is_template_subject(frm);
+		frm.__rendered = null;
+		if (restore) await frm.set_value("subject", own_subject || "");
+		await frm.set_value("body", "");
+	}
 }
 
-async function apply_template(frm) {
+async function apply_template(frm, keep_subject) {
 	const docname = frm.doc.name;
 	const template = frm.doc.letter_template;
-	const body_before = frm.doc.body;
-	const last = frm.__rendered;
+	const html_before = editor_html(frm);
 	// a subject the template itself wrote is not the user's subject: give the template the one it started from
-	const own_subject =
-		last && last.docname === docname && last.subject && last.subject === frm.doc.subject
-			? last.own_subject
-			: frm.doc.subject;
+	const subject_before = frm.doc.subject;
+	const own_subject = is_template_subject(frm) ? frm.__rendered.own_subject : subject_before;
 	const r = await frappe.call({
 		method: `${METHODS}.render_letter_template`,
 		args: { template, letter: { ...frm.doc, subject: own_subject } },
 	});
 	// the user went on typing, or chose another letter or template, while the text was being filled
 	if (!r.message || frm.doc.name !== docname || frm.doc.letter_template !== template) return;
-	if (strip_html(frm.doc.body) !== strip_html(body_before)) return;
+	if (editor_html(frm) !== html_before || frm.doc.subject !== subject_before) return;
 	const { subject, body } = r.message;
-	frm.__rendered = { docname, own_subject, subject, body };
-	if (subject) await frm.set_value("subject", subject);
+	if (subject && !keep_subject) await frm.set_value("subject", subject);
 	await frm.set_value("body", body);
+	frm.__rendered = { docname, own_subject, subject, html: editor_html(frm) };
 }
 
 async function update_delivery(frm, method, args) {

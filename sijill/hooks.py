@@ -62,7 +62,10 @@ jinja = {"methods": ["sijill.correspondence.verify.sijill_letter_qr"]}
 
 # An Outgoing Letter emailed from its form is marked Sent.
 doc_events = {
-	"Communication": {"after_insert": "sijill.correspondence.email.on_communication"},
+	"Communication": {
+		"after_insert": "sijill.correspondence.email.on_communication",
+		"on_trash": "sijill.correspondence.email.on_communication_deleted",
+	},
 }
 
 # Desk only: decode the boot copy of Currency symbols stored as "&#x20C1;" (see sijill/boot.py).

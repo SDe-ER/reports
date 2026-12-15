@@ -6,11 +6,12 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 
-from sijill.correspondence.utils import set_company, validate_party
+from sijill.correspondence.utils import sanitize_body, set_company, validate_party
 
 
 class IncomingLetter(Document):
 	def validate(self):
+		sanitize_body(self, "summary")
 		set_company(self)
 		validate_party(self)
 		if self.letter_type and frappe.db.get_value("Letter Type", self.letter_type, "disabled"):

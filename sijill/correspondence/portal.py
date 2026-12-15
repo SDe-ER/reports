@@ -41,8 +41,9 @@ def get_user_parties(user: str | None = None) -> list[tuple[str, str]]:
 
 
 def has_website_permission(doc, ptype, user, verbose=False):
-	"""A portal user may read and print the registered letters of their own parties, nothing else."""
-	if ptype not in ("read", "print") or doc.docstatus != 1:
+	"""A portal user may read and print the approved letters we sent to their own parties, nothing else. An Incoming
+	Letter holds our own notes on their letter (summary, reply date), so it is listed but never opened."""
+	if doc.doctype != "Outgoing Letter" or ptype not in ("read", "print") or doc.docstatus != 1:
 		return False
 	return (doc.letter_party_type, doc.letter_party) in set(get_user_parties(user))
 

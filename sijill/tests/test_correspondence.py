@@ -322,6 +322,43 @@ class TestCorrespondence(ERPNextTestSuite):
 			)
 			self.assertRaises(frappe.ValidationError, template.insert)
 
+	def test_letter_text_is_always_sanitised(self):
+		# a quoted string is valid JSON, which Frappe's own sanitiser skips
+		payload = "\"<p>ok</p><img src=x onerror='alert(1)'><script>alert(2)</script>\""
+		letter = make_letter(body=payload)
+		incoming = make_incoming(summary=payload)
+		template = frappe.get_doc(
+			{
+				"doctype": "Letter Template",
+				"template_name": "_Test Sanitised Template",
+				"letter_type": "Letter",
+				"language": "English",
+				"body": payload,
+			}
+		).insert()
+		for text in (letter.body, incoming.summary, template.body, approve(letter).body):
+			self.assertIn("<p>ok</p>", text)
+			self.assertNotIn("onerror", text)
+			self.assertNotIn("<script", text)
+		self.assertNotIn("onerror", preview(body=payload))
+
+	def test_template_values_cannot_query_projects(self):
+		make_user(USER, "Correspondence User")
+		project = frappe.get_doc(
+			{"doctype": "Project", "project_name": "_Test Secret Project", "company": COMPANY}
+		).insert()
+		template = "Payment Claim - English"
+		with self.set_user(USER):
+			self.assertFalse(frappe.has_permission("Project", "read", project.name))
+			for value in ({"name": project.name}, [["name", "=", project.name]]):
+				result = render_letter_template(template, {"project": value, "currency": "SAR"})
+				self.assertNotIn("Secret", result["subject"] + result["body"])
+			result = render_letter_template(template, {"project": project.name, "currency": "SAR"})
+			self.assertNotIn("Secret", result["subject"] + result["body"])
+			self.assertIn(project.name, result["subject"])
+		result = render_letter_template(template, {"project": project.name, "currency": "SAR"})
+		self.assertIn("_Test Secret Project", result["subject"])
+
 	def test_placeholder_value_is_not_rendered_again(self):
 		template = frappe.db.get_value("Letter Template", {"letter_type": "Letter", "language": "English"})
 		result = render_letter_template(template, {"party_name": "{{ company }}", "company": COMPANY})
@@ -457,6 +494,42 @@ class TestCorrespondence(ERPNextTestSuite):
 		self.assertEqual((letter.sent_via, letter.received_by), ("By Hand", "Ahmed"))
 		self.assertEqual(str(letter.sent_on), "2026-12-01 10:00:00")
 
+	def test_undone_email_is_not_a_delivery(self):
+		letter = approve(make_letter())
+		email = frappe.get_doc(
+			{
+				"doctype": "Communication",
+				"communication_type": "Communication",
+				"communication_medium": "Email",
+				"sent_or_received": "Sent",
+				"subject": letter.subject,
+				"recipients": "wrong@example.com",
+				"reference_doctype": "Outgoing Letter",
+				"reference_name": letter.name,
+			}
+		).insert(ignore_permissions=True)
+		letter.reload()
+		self.assertEqual(letter.status, "Sent")
+		email.delete(ignore_permissions=True)
+		letter.reload()
+		self.assertEqual((letter.status, letter.sent_via, letter.sent_on), ("Issued", None, None))
+
+	def test_cited_letter_can_be_cancelled(self):
+		first = approve(make_letter())
+		approve(
+			make_letter(references=[{"reference_doctype": "Outgoing Letter", "reference_name": first.name}])
+		)
+		apply_workflow(first.as_dict(), "Cancel")
+		self.assertEqual(frappe.db.get_value("Outgoing Letter", first.name, "status"), "Cancelled")
+
+	def test_print_shows_paid_and_balance_only_when_paid(self):
+		certificate = make_letter(letter_type="Salary Certificate", total_amount=10000)
+		clearance = make_letter(letter_type="Financial Clearance", total_amount=1000, paid_amount=400)
+		printed = frappe.get_print("Outgoing Letter", certificate.name, print_format="Outgoing Letter")
+		self.assertEqual(printed.count('<td class="k">'), 1)
+		printed = frappe.get_print("Outgoing Letter", clearance.name, print_format="Outgoing Letter")
+		self.assertEqual(printed.count('<td class="k">'), 3)
+
 	def test_correspondence_user_records_the_delivery(self):
 		make_user(USER, "Correspondence User")
 		draft = make_letter()
@@ -552,6 +625,9 @@ class TestLetterPortal(ERPNextTestSuite):
 			self.assertNotIn(not_theirs.name, incoming)
 
 			self.assertTrue(portal.has_website_permission(own, "read", PORTAL_USER))
+			# their own letter is listed, but our record of it (summary, reply date) never opens
+			self.assertFalse(portal.has_website_permission(theirs, "read", PORTAL_USER))
+			self.assertRaises(frappe.PermissionError, validate_print_permission, theirs)
 			self.assertFalse(portal.has_website_permission(own, "write", PORTAL_USER))
 			self.assertFalse(portal.has_website_permission(own_draft, "read", PORTAL_USER))
 			self.assertFalse(portal.has_website_permission(other, "read", PORTAL_USER))

@@ -11,6 +11,7 @@ from frappe.utils import flt, now_datetime
 from sijill.correspondence.utils import (
 	get_template_context,
 	render_text,
+	sanitize_body,
 	set_company,
 	validate_party,
 )
@@ -22,6 +23,7 @@ REFERENCE_NO_FIELD = {"Outgoing Letter": "name", "Incoming Letter": "their_refer
 
 class OutgoingLetter(Document):
 	def validate(self):
+		sanitize_body(self, "body")
 		set_company(self)
 		validate_party(self)
 		self.validate_letter_type()
@@ -55,6 +57,8 @@ class OutgoingLetter(Document):
 		self.update_incoming_letter()
 
 	def on_cancel(self):
+		# a later letter may cite this one ("we withdraw our letter ..."); a citation does not keep it valid
+		self.ignore_linked_doctypes = ("Letter Reference",)
 		self.set_status(update=True)
 		self.update_incoming_letter(cancelled=True)
 
@@ -76,6 +80,7 @@ class OutgoingLetter(Document):
 			frappe.throw(_("Incoming Letter {0} is cancelled or does not exist.").format(self.in_reply_to))
 		if incoming.company != self.company:
 			frappe.throw(_("Incoming Letter {0} belongs to another company.").format(self.in_reply_to))
+		frappe.has_permission("Incoming Letter", "read", self.in_reply_to, throw=True)
 		self.their_reference = incoming.their_reference_no
 		self.their_letter_date = incoming.their_letter_date
 
