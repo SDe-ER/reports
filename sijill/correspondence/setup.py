@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 
 from sijill.correspondence.defaults import LETTER_TYPES, ROLES, TEMPLATES
 
@@ -74,7 +75,7 @@ WORKFLOW_TRANSITIONS = [
 
 
 def make_workflow():
-	"""Draft -> Awaiting Approval -> Approved (submitted, official number given) or Rejected. Created once; the
+	"""Draft -> Awaiting Approval -> Approved (submitted) or Rejected. Created once; the
 	site may change it afterwards in the Workflow form."""
 	if frappe.db.exists("Workflow", WORKFLOW):
 		return
@@ -117,6 +118,46 @@ def make_workflow():
 	workflow.insert(ignore_permissions=True)
 
 
+# Reply reminders for incoming letters are standard Notifications: an in-app alert to the letter's owner and the
+# Correspondence Managers two days before the reply date and again the day after it, while the letter still
+# waits for a reply. Created once as ordinary (not standard) Notifications, so the site can edit or disable them.
+REPLY_DUE_SOON = "Incoming Letter Reply Due Soon"
+REPLY_OVERDUE = "Incoming Letter Reply Overdue"
+REPLY_CONDITION = 'doc.docstatus == 1 and doc.status == "Received" and doc.reply_required'
+
+
+def make_notifications():
+	lang = frappe.db.get_single_value("System Settings", "language") or "en"
+	due = "{{ doc.reply_due_date }}"
+	subject, party = "{{ doc.subject }}", "{{ doc.party_name }}"
+	for name, event, days, text in (
+		(REPLY_DUE_SOON, "Days Before", 2, _("Reply due on {2}: {0} from {1}", lang=lang)),
+		(REPLY_OVERDUE, "Days After", 1, _("Reply overdue: {0} from {1} was due on {2}", lang=lang)),
+	):
+		if frappe.db.exists("Notification", name):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Notification",
+				"name": name,
+				"subject": text.format(subject, party, due),
+				"message": text.format(subject, party, due),
+				"document_type": "Incoming Letter",
+				"event": event,
+				"date_changed": "reply_due_date",
+				"days_in_advance": days,
+				"channel": "System Notification",
+				"condition_type": "Python",
+				"condition": REPLY_CONDITION,
+				"recipients": [
+					{"receiver_by_document_field": "owner"},
+					{"receiver_by_role": "Correspondence Manager"},
+				],
+				"enabled": 1,
+			}
+		).insert(ignore_permissions=True)
+
+
 def before_install():
 	make_roles()
 
@@ -130,3 +171,4 @@ def make_defaults():
 	make_letter_types()
 	make_templates()
 	make_workflow()
+	make_notifications()

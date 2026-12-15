@@ -40,8 +40,22 @@ override_doctype_dashboards = {
 	"Contract": "sijill.correspondence.dashboard.contract",
 }
 
-# Reply reminders for incoming letters that need an answer.
-scheduler_events = {"daily": ["sijill.correspondence.reminders.send_reply_reminders"]}
+# Letters on the standard customer and supplier portal (sijill/correspondence/portal.py). Invoices stay on
+# ERPNext's own /invoices page.
+website_route_rules = [
+	{"from_route": "/letters", "to_route": "Outgoing Letter"},
+	{"from_route": "/received-letters", "to_route": "Incoming Letter"},
+]
+# One entry per route (Portal Settings keeps one role per route), so no role: the lists show only the
+# signed-in user's own parties' letters and are empty for anyone else.
+standard_portal_menu_items = [
+	{"title": "Letters from Us", "route": "/letters", "reference_doctype": "Outgoing Letter"},
+	{"title": "Letters from You", "route": "/received-letters", "reference_doctype": "Incoming Letter"},
+]
+has_website_permission = {
+	"Outgoing Letter": "sijill.correspondence.portal.has_website_permission",
+	"Incoming Letter": "sijill.correspondence.portal.has_website_permission",
+}
 
 # The QR code on an approved letter's print.
 jinja = {"methods": ["sijill.correspondence.verify.sijill_letter_qr"]}

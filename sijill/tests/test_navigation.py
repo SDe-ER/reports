@@ -37,7 +37,6 @@ class TestNavigation(unittest.TestCase):
 			"Incoming Letter",
 			"Letter Template",
 			"Letter Type",
-			"Correspondence Settings",
 		):
 			self.assertIn(("DocType", doctype), targets)
 		self.assertIn(("Workspace", "Correspondence"), targets)

@@ -148,10 +148,10 @@ async function send_email(frm) {
 		doc: frm.doc,
 		frm,
 		recipients,
-		subject: `${frm.doc.subject} (${frm.doc.letter_no || frm.doc.name})`,
+		subject: `${frm.doc.subject} (${frm.doc.name})`,
 		message: __("Dear {0},<br><br>Please find attached our letter No. {1}.<br><br>Regards", [
 			frappe.utils.escape_html(frm.doc.party_name || ""),
-			frm.doc.letter_no || frm.doc.name,
+			frm.doc.name,
 		]),
 		attach_document_print: true,
 		print_format: "Outgoing Letter",

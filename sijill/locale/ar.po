@@ -801,12 +801,7 @@ msgctxt "Outgoing Letter"
 msgid "Body"
 msgstr "نص الخطاب"
 
-# Correspondence: approval, verification, reminders and client portal
-msgid "Correspondence Settings"
-msgstr "إعدادات المراسلات"
-
-msgid "Client Portal"
-msgstr "بوابة العملاء"
+# Correspondence: approval, verification, reminders and portal
 
 msgid "Letter No."
 msgstr "رقم الخطاب"
@@ -823,12 +818,6 @@ msgstr "إرسال للاعتماد"
 msgid "Reply Overdue"
 msgstr "تأخر الرد"
 
-msgid "Choose a Print Format for Sales Invoice."
-msgstr "اختر تنسيق طباعة خاص بفاتورة المبيعات."
-
-msgid "If this email address is on file, a sign-in code has been sent to it."
-msgstr "إذا كان هذا البريد مسجلاً لدينا فقد أُرسل إليه رمز الدخول."
-
 msgid "Letter {0} is registered and keeps its number. Cancel it instead of deleting it."
 msgstr "الخطاب {0} مسجل ويحتفظ برقمه. يمكن إلغاؤه ولا يمكن حذفه."
 
@@ -838,20 +827,11 @@ msgstr "الخطاب {0} معتمد ويحتفظ برقمه. يمكن إلغاؤ
 msgid "No approved letter matches this code. Please check with the issuer."
 msgstr "لا يوجد خطاب معتمد مطابق لهذا الرمز. يرجى التواصل مع الجهة المصدرة."
 
-msgid "Please sign in again."
-msgstr "يرجى تسجيل الدخول مرة أخرى."
-
 msgid "Reply due on {2}: {0} from {1}"
 msgstr "موعد الرد {2}: {0} من {1}"
 
 msgid "Reply overdue: {0} from {1} was due on {2}"
 msgstr "تأخر الرد: {0} من {1} كان موعده {2}"
-
-msgid "The client portal is not available."
-msgstr "بوابة العملاء غير متاحة."
-
-msgid "The code is not correct or has expired. Ask for a new code."
-msgstr "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً."
 
 msgid "This letter was issued by {0} and is valid."
 msgstr "هذا الخطاب صادر من {0} وهو ساري."
@@ -859,227 +839,21 @@ msgstr "هذا الخطاب صادر من {0} وهو ساري."
 msgid "This letter was issued by {0} and later cancelled."
 msgstr "هذا الخطاب صادر من {0} وتم إلغاؤه لاحقاً."
 
-msgid "Your sign-in code for the client portal is <b>{0}</b>. It is valid for {1} minutes. If you did not ask for it, you can ignore this email."
-msgstr "رمز الدخول إلى بوابة العملاء هو <b>{0}</b>، وصالح لمدة {1} دقيقة. إذا لم تطلبه يمكنك تجاهل هذه الرسالة."
-
-msgid "Your sign-in code: {0}"
-msgstr "رمز الدخول: {0}"
-
-msgctxt "Client Portal"
-msgid "The client portal is not available."
-msgstr "بوابة العملاء غير متاحة."
-
-msgctxt "Client Portal"
-msgid "Email address registered with us"
-msgstr "البريد الإلكتروني المسجل لدينا"
-
-msgctxt "Client Portal"
-msgid "Send sign-in code"
-msgstr "إرسال رمز الدخول"
-
-msgctxt "Client Portal"
-msgid "Sign-in code sent to your email"
-msgstr "رمز الدخول المرسل إلى بريدك"
-
-msgctxt "Client Portal"
-msgid "Sign in"
-msgstr "دخول"
-
-msgctxt "Client Portal"
-msgid "Back"
-msgstr "رجوع"
-
-msgctxt "Client Portal"
-msgid "Sign out"
-msgstr "تسجيل الخروج"
-
-msgctxt "Client Portal"
-msgid "Invoices"
-msgstr "الفواتير"
-
-msgctxt "Client Portal"
-msgid "Letters"
-msgstr "الخطابات"
-
-msgctxt "Client Portal"
-msgid "Invoice No."
-msgstr "رقم الفاتورة"
-
-msgctxt "Client Portal"
-msgid "Date"
-msgstr "التاريخ"
-
-msgctxt "Client Portal"
-msgid "Due Date"
-msgstr "تاريخ الاستحقاق"
-
-msgctxt "Client Portal"
-msgid "Total incl. VAT"
-msgstr "الإجمالي شامل الضريبة"
-
-msgctxt "Client Portal"
-msgid "Paid"
-msgstr "مدفوعة"
-
-msgctxt "Client Portal"
-msgid "Outstanding"
-msgstr "المتبقي"
-
-msgctxt "Client Portal"
-msgid "Status"
-msgstr "الحالة"
-
-msgctxt "Client Portal"
-msgid "PDF"
-msgstr "PDF"
-
-msgctxt "Client Portal"
-msgid "Download"
-msgstr "تحميل"
-
-msgctxt "Client Portal"
-msgid "Letter No."
-msgstr "رقم الخطاب"
-
-msgctxt "Client Portal"
-msgid "Type"
-msgstr "النوع"
-
-msgctxt "Client Portal"
-msgid "Subject"
-msgstr "الموضوع"
-
-msgctxt "Client Portal"
-msgid "Direction"
-msgstr "الاتجاه"
-
-msgctxt "Client Portal"
-msgid "Total invoiced"
-msgstr "إجمالي الفواتير"
-
-msgctxt "Client Portal"
-msgid "Total paid"
-msgstr "إجمالي المدفوع"
-
-msgctxt "Client Portal"
-msgid "Balance due"
-msgstr "الرصيد المستحق"
-
-msgctxt "Client Portal"
-msgid "No invoices have been sent to you yet."
-msgstr "لم تُرسل إليكم فواتير بعد."
-
-msgctxt "Client Portal"
-msgid "No letters yet."
-msgstr "لا توجد خطابات بعد."
-
-msgctxt "Client Portal"
-msgid "Something went wrong. Please try again."
-msgstr "حدث خطأ. يرجى المحاولة مرة أخرى."
-
-msgctxt "Client Portal"
-msgid "Partly Paid"
-msgstr "مدفوعة جزئياً"
-
-msgctxt "Client Portal"
-msgid "Due"
-msgstr "مستحقة"
-
-msgctxt "Client Portal"
-msgid "Overdue"
-msgstr "متأخرة"
-
-msgctxt "Client Portal"
-msgid "Credit Note"
-msgstr "إشعار دائن"
-
-msgctxt "Client Portal"
-msgid "From us"
-msgstr "منا"
-
-msgctxt "Client Portal"
-msgid "From you"
-msgstr "منكم"
-
-msgctxt "Client Portal"
-msgid "Client Portal"
-msgstr "بوابة العملاء"
-
-msgctxt "Correspondence Settings"
-msgid "Client Portal"
-msgstr "بوابة العملاء"
-
-msgctxt "Correspondence Settings"
-msgid "Enable Client Portal"
-msgstr "تفعيل بوابة العملاء"
-
-msgctxt "Correspondence Settings"
-msgid "Show Sales Invoices to Customers"
-msgstr "إظهار فواتير المبيعات للعملاء"
-
-msgctxt "Correspondence Settings"
-msgid "Sales Invoice Print Format"
-msgstr "تنسيق طباعة فاتورة المبيعات"
-
-msgctxt "Correspondence Settings"
-msgid "Code Valid For (Minutes)"
-msgstr "صلاحية الرمز (دقائق)"
-
-msgctxt "Correspondence Settings"
-msgid "Portal Session (Minutes)"
-msgstr "مدة الجلسة (دقائق)"
-
-msgctxt "Correspondence Settings"
-msgid "Portal Link"
-msgstr "رابط البوابة"
-
-msgctxt "Correspondence Settings"
-msgid "Customers and suppliers sign in with an email address on file and a one-time code sent to it, then see their own approved letters. Off until you turn it on."
-msgstr "يدخل العملاء والموردون ببريد مسجل لدينا ورمز لمرة واحدة يُرسل إليه، ثم يرون خطاباتهم المعتمدة فقط. معطلة حتى تفعّلها."
-
-msgctxt "Correspondence Settings"
-msgid "Submitted invoices of the signed-in customer only, with their PDF. Suppliers see letters only."
-msgstr "فواتير العميل المعتمدة التي أُرسلت إليه فقط مع ملف PDF. الموردون يرون الخطابات فقط."
-
-msgctxt "Correspondence Settings"
-msgid "The approved invoice print used for the PDF in the portal."
-msgstr "تنسيق طباعة الفاتورة المعتمد المستخدم في البوابة."
-
 msgctxt "Outgoing Letter"
 msgid "Letter No."
 msgstr "رقم الخطاب"
 
-msgctxt "Outgoing Letter"
-msgid "Official Number Series"
-msgstr "سلسلة الرقم الرسمي"
-
 msgctxt "Incoming Letter"
-msgid "Registration Number Series"
-msgstr "سلسلة رقم القيد"
-
-msgctxt "Incoming Letter"
-msgid "Registration No."
-msgstr "رقم القيد"
-
-msgctxt "Incoming Letter"
-msgid "The registration number is taken from this series only when the letter is registered (submitted), so drafts never use a number."
-msgstr "يؤخذ رقم القيد من هذه السلسلة عند قيد الخطاب (اعتماده) فقط، فلا تستهلك المسودات أي رقم."
-
-msgctxt "Incoming Letter"
-msgid "Given from the registration series when the letter is registered."
-msgstr "يُعطى من سلسلة القيد عند قيد الخطاب."
+msgid "The registration number is given from this series when the letter is saved, like a voucher book."
+msgstr "يُعطى رقم القيد من هذه السلسلة عند حفظ الخطاب، مثل دفتر السندات."
 
 msgctxt "Outgoing Letter"
 msgid "Contract"
 msgstr "العقد"
 
 msgctxt "Outgoing Letter"
-msgid "Given from the official series when the letter is approved."
-msgstr "يُعطى من السلسلة الرسمية عند اعتماد الخطاب."
-
-msgctxt "Outgoing Letter"
-msgid "The official letter number is taken from this series only when the letter is approved, so drafts never use a number."
-msgstr "يُؤخذ الرقم الرسمي من هذه السلسلة عند الاعتماد فقط، فلا تستهلك المسودات أي رقم."
+msgid "The official letter number is given from this series when the letter is saved, like a voucher book."
+msgstr "يُعطى رقم الخطاب الرسمي من هذه السلسلة عند حفظ الخطاب، مثل دفتر السندات."
 
 msgctxt "Outgoing Letter"
 msgid "Verification Token"
@@ -1102,13 +876,15 @@ msgid "Reply Required By"
 msgstr "آخر موعد للرد"
 
 msgctxt "Incoming Letter"
-msgid "Reminder Stage"
-msgstr "مرحلة التذكير"
-
-msgctxt "Incoming Letter"
-msgid "A reminder goes to the letter's owner and the Correspondence Managers two days before this date and again when it passes without a reply."
-msgstr "يصل تذكير لمسجل الخطاب ولمديري المراسلات قبل الموعد بيومين ومرة أخرى إذا فات الموعد بدون رد."
+msgid "A reminder goes to the letter's owner and the Correspondence Managers two days before this date and again the day after it, while the letter still waits for a reply."
+msgstr "يصل تذكير لمسجل الخطاب ولمديري المراسلات قبل الموعد بيومين ومرة أخرى في اليوم التالي له، ما دام الخطاب ينتظر الرد."
 
 msgctxt "Letter Reference"
 msgid "Letter No."
 msgstr "رقم الخطاب"
+
+msgid "Letters from Us"
+msgstr "خطاباتنا إليكم"
+
+msgid "Letters from You"
+msgstr "خطاباتكم إلينا"

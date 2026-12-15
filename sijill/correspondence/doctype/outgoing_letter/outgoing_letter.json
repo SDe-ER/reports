@@ -1,14 +1,13 @@
 {
  "actions": [],
  "allow_import": 1,
- "autoname": "format:OUT-DRAFT-{#####}",
+ "autoname": "naming_series:",
  "creation": "2026-12-15 12:00:00.000000",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
-  "letter_no",
   "company",
   "letter_date",
   "language",
@@ -62,27 +61,14 @@
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",
-   "label": "Official Number Series",
+   "label": "Series",
    "options": "OUT-.YYYY.-.####",
    "default": "OUT-.YYYY.-.####",
    "reqd": 1,
    "no_copy": 1,
    "print_hide": 1,
    "set_only_once": 1,
-   "description": "The official letter number is taken from this series only when the letter is approved, so drafts never use a number."
-  },
-  {
-   "fieldname": "letter_no",
-   "fieldtype": "Data",
-   "label": "Letter No.",
-   "read_only": 1,
-   "no_copy": 1,
-   "unique": 1,
-   "bold": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "search_index": 1,
-   "description": "Given from the official series when the letter is approved."
+   "description": "The official letter number is given from this series when the letter is saved, like a voucher book."
   },
   {
    "fieldname": "company",
@@ -432,7 +418,7 @@
    "link_fieldname": "reply_letter"
   }
  ],
- "modified": "2026-12-15 19:00:00.000000",
+ "modified": "2026-12-15 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Correspondence",
  "name": "Outgoing Letter",
@@ -481,7 +467,7 @@
    "role": "Correspondence User"
   }
  ],
- "search_fields": "letter_no,party_name,subject",
+ "search_fields": "party_name,subject",
  "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",

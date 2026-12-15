@@ -1,6 +1,6 @@
 ---
 title: Letters
-description: Outgoing and incoming letters, templates, approval, official numbers, QR verification and the client portal.
+description: Outgoing and incoming letters, templates, approval, official numbers, QR verification and the portal.
 sidebar:
   order: 1
 ---
@@ -22,16 +22,16 @@ The **Correspondence** page keeps the company's official letters: **Outgoing Let
 
 | State | Who | What happens |
 |---|---|---|
-| Draft | Correspondence User | The letter is saved with a draft name (OUT-DRAFT-…). No official number yet. |
+| Draft | Correspondence User | The letter is saved and takes its official number from the series. |
 | Awaiting Approval | Correspondence User sends it | Only a Correspondence Manager can approve or reject it. |
-| Rejected | Correspondence Manager | No number is used. It can be corrected and sent again. |
-| Approved | Correspondence Manager | The letter is submitted and gets its **Letter No.** from the **Official Number Series**. |
+| Rejected | Correspondence Manager | It keeps its number. It can be corrected and sent again. |
+| Approved | Correspondence Manager | The letter is submitted with the same number. |
 | Cancelled | Correspondence Manager | The letter keeps its number and is marked cancelled. |
 
-The number is taken only at approval, so the series has no gaps. Approved and cancelled letters cannot be deleted.
-Each series restarts every year when it contains `.YYYY.`, like a voucher book. Set the series format in the
-**Official Number Series** field options (Customize Form or Document Naming Settings). Incoming letters work the
-same way: the **Registration No.** is given only when the letter is registered.
+The number is the letter's name, given from a standard **Naming Series** when the letter is first saved, like a
+voucher book. Each series restarts every year when it contains `.YYYY.`. Set the format and the next number in
+**Document Naming Settings**. Deleting a draft that is not the last one leaves its number unused. Approved and
+cancelled letters cannot be deleted. Incoming letters are numbered the same way from their own series.
 
 ## Printing, sending and verifying
 
@@ -44,7 +44,9 @@ same way: the **Registration No.** is given only when the letter is registered.
 ## Incoming letters and replies
 
 - Register the sender's number and date. Tick **Reply Required** and set the date a reply is due: a reminder goes to
-  the letter's owner and the Correspondence Managers two days before that date and once when it passes.
+  the letter's owner and the Correspondence Managers two days before that date and again the day after it. The
+  reminders are the standard Notifications "Incoming Letter Reply Due Soon" and "Incoming Letter Reply Overdue",
+  which you can edit or turn off.
 - **Reply** creates an Outgoing Letter with "Re:" and the sender's reference. Once it is approved the incoming letter
   shows **Replied**.
 - Letters can be linked to a **Project** and a **Contract**, and appear on the dashboards of the Project, Contract,
@@ -56,15 +58,14 @@ same way: the **Registration No.** is given only when the letter is registered.
 `{{ party_name }}`; use **Preview** to see it with the letter head, and **Duplicate** to start a new one. Each type and
 language can have one default template.
 
-## Client portal
+## Customer and supplier portal
 
-Turned off until **Correspondence Settings > Client Portal Enabled** is ticked.
+This is Frappe's standard portal, nothing to switch on in Sijill.
 
-- A customer or supplier opens `/client_portal`, enters an email address that is on file for them (on a linked
-  Contact or the party's email field) and receives a one-time code by email.
-- After sign-in they see their approved letters, with a PDF for outgoing letters.
-- Customers also see the Sales Invoices that were **emailed to them from the system**, with the total, paid and
-  outstanding amounts, a status (paid, partly paid, due, overdue) and the PDF in the print format chosen in the
-  settings. The totals at the top are computed on the same invoices.
-- The portal is read-only. Code requests and attempts are limited, and the answer is the same whether or not the
-  email address is on file.
+- Add the customer's or supplier's contact under **Portal Users** on the Customer or Supplier. ERPNext creates their
+  website user.
+- They sign in at `/login` with a password, or with a link sent to their email when **System Settings > Login with
+  email link** is on.
+- `/letters` lists the approved letters we sent them; each opens in the letter print. `/received-letters` lists the
+  letters they sent us. Drafts and other parties' letters never show.
+- Their invoices, with status and outstanding amount, are on ERPNext's own `/invoices` page.

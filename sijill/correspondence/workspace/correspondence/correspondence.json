@@ -45,7 +45,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Templates and Types",
-   "link_count": 3,
+   "link_count": 2,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -68,19 +68,9 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Correspondence Settings",
-   "link_count": 0,
-   "link_to": "Correspondence Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
   }
  ],
- "modified": "2026-12-15 12:00:00.000000",
+ "modified": "2026-12-15 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Correspondence",
  "name": "Correspondence",

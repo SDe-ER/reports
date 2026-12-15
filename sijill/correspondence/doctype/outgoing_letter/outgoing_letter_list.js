@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 
 frappe.listview_settings["Outgoing Letter"] = {
-	add_fields: ["status", "workflow_state", "letter_no"],
+	add_fields: ["status", "workflow_state"],
 	get_indicator(doc) {
 		if (doc.docstatus === 0 && doc.workflow_state && doc.workflow_state !== "Draft") {
 			const wf = { "Awaiting Approval": "yellow", Rejected: "red" };

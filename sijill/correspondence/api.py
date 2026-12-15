@@ -9,7 +9,6 @@ from frappe import _
 
 OUT_FIELDS = [
 	"name",
-	"letter_no",
 	"workflow_state",
 	"letter_date",
 	"letter_type",
@@ -19,7 +18,6 @@ OUT_FIELDS = [
 ]
 IN_FIELDS = [
 	"name",
-	"registration_no",
 	"received_on",
 	"letter_type",
 	"party_name",

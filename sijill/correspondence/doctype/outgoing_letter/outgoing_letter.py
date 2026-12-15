@@ -6,7 +6,6 @@ import json
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.model.naming import make_autoname
 from frappe.utils import flt, now_datetime
 
 from sijill.correspondence.utils import (
@@ -18,7 +17,7 @@ from sijill.correspondence.utils import (
 
 REFERENCE_DATE_FIELD = {"Outgoing Letter": "letter_date", "Incoming Letter": "received_on"}
 # the number printed on a Ref: line: our official number, or the sender's number on their letter
-REFERENCE_NO_FIELD = {"Outgoing Letter": "letter_no", "Incoming Letter": "their_reference_no"}
+REFERENCE_NO_FIELD = {"Outgoing Letter": "name", "Incoming Letter": "their_reference_no"}
 
 
 class OutgoingLetter(Document):
@@ -32,19 +31,15 @@ class OutgoingLetter(Document):
 		self.set_status()
 
 	def before_submit(self):
-		"""The official number is taken only now, on approval, so drafts and rejected letters never use one and
-		the series has no gaps. The counter moves in the same transaction as the submit."""
-		if not self.letter_no:
-			self.letter_no = make_autoname(self.naming_series, doc=self)
 		if not self.verification_token:
 			self.verification_token = frappe.generate_hash(length=32)
 
 	def on_trash(self):
 		"""An approved letter keeps its number for good: it can be cancelled, never deleted."""
-		if self.docstatus != 0 or self.letter_no:
+		if self.docstatus != 0:
 			frappe.throw(
 				_("Letter {0} was approved and keeps its number. Cancel it instead of deleting it.").format(
-					self.letter_no or self.name
+					self.name
 				),
 				frappe.PermissionError,
 			)
@@ -195,3 +190,10 @@ def get_default_template(letter_type: str, language: str) -> str | None:
 		{"letter_type": letter_type, "language": language, "is_default": 1, "disabled": 0},
 		"name",
 	)
+
+
+def get_list_context(context=None):
+	"""The /letters portal page (see sijill.correspondence.portal)."""
+	from sijill.correspondence.portal import list_context
+
+	return list_context("Outgoing Letter")

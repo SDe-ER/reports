@@ -1,29 +1,25 @@
 # Copyright (c) 2026, SDCE and contributors
 # For license information, please see license.txt
 
-import re
-from unittest.mock import MagicMock, patch
-
 import frappe
 from erpnext.tests.utils import ERPNextTestSuite
 from frappe.model.workflow import WorkflowTransitionError, apply_workflow
 from frappe.utils import add_days, nowdate
+from frappe.www.printview import validate_print_permission
 
-from sijill.correspondence import api, portal, reminders, verify
+from sijill import hooks
+from sijill.correspondence import api, portal, verify
 from sijill.correspondence.doctype.incoming_letter.incoming_letter import make_reply
 from sijill.correspondence.doctype.outgoing_letter.outgoing_letter import render_letter_template
-from sijill.correspondence.setup import WORKFLOW, make_defaults
+from sijill.correspondence.setup import REPLY_DUE_SOON, REPLY_OVERDUE, WORKFLOW, make_defaults
 from sijill.sijill.report.ksa_vat_return.test_ksa_vat_return import (
 	COMPANY,
 	CUSTOMER,
 	make_company,
-	make_item,
 	make_parties,
-	make_sales_invoice,
-	make_vat_accounts,
 )
 
-CLIENT_EMAIL = "client.portal@example.com"
+PORTAL_USER = "portal.client@example.com"
 USER = "correspondence.user@example.com"
 MANAGER = "correspondence.manager@example.com"
 
@@ -74,8 +70,8 @@ def approve(letter):
 	return frappe.get_doc("Outgoing Letter", apply_workflow(letter.as_dict(), "Approve").name)
 
 
-def serial(letter_no):
-	return int(letter_no.rsplit("-", 1)[1])
+def serial(name):
+	return int(name.rsplit("-", 1)[1])
 
 
 class TestCorrespondence(ERPNextTestSuite):
@@ -94,29 +90,24 @@ class TestCorrespondence(ERPNextTestSuite):
 		self.assertIn(("Awaiting Approval", "Approve", "Approved", "Correspondence Manager"), transitions)
 		self.assertNotIn(("Awaiting Approval", "Approve", "Approved", "Correspondence User"), transitions)
 
-	def test_number_is_given_on_approval_without_gaps(self):
+	def test_number_is_given_from_the_series_like_a_voucher_book(self):
 		first = make_letter()
 		second = make_letter()
-		rejected = make_letter()
-		for letter in (first, second, rejected):
-			self.assertTrue(letter.name.startswith("OUT-DRAFT-"))
-			self.assertFalse(letter.letter_no)
+		for letter in (first, second):
+			self.assertRegex(letter.name, r"^OUT-\d{4}-\d{4}$")
+		self.assertEqual(serial(second.name), serial(first.name) + 1)
 
-		# approved out of order: the number follows the approval, not the draft
-		second = approve(second)
-		first = approve(first)
-		self.assertEqual(serial(first.letter_no), serial(second.letter_no) + 1)
+		# approval keeps the number the letter was saved with
+		approved = approve(first)
+		self.assertEqual(approved.name, first.name)
+		self.assertEqual(approved.status, "Issued")
+		self.assertEqual(approved.workflow_state, "Approved")
 
-		# a rejected letter never takes a number
-		apply_workflow(rejected.as_dict(), "Send for Approval")
-		rejected = frappe.get_doc("Outgoing Letter", apply_workflow(rejected.as_dict(), "Reject").name)
+		# a rejected letter keeps its number too, like a voided voucher
+		apply_workflow(second.as_dict(), "Send for Approval")
+		rejected = frappe.get_doc("Outgoing Letter", apply_workflow(second.as_dict(), "Reject").name)
 		self.assertEqual(rejected.workflow_state, "Rejected")
-		self.assertFalse(rejected.letter_no)
-
-		third = approve(make_letter())
-		self.assertEqual(serial(third.letter_no), serial(first.letter_no) + 1)
-		self.assertEqual(third.status, "Issued")
-		self.assertEqual(third.workflow_state, "Approved")
+		self.assertEqual(rejected.name, second.name)
 
 	def test_from_scratch_letter_uses_the_same_series(self):
 		template = frappe.db.get_value("Letter Template", {"letter_type": "Letter", "language": "English"})
@@ -124,10 +115,9 @@ class TestCorrespondence(ERPNextTestSuite):
 		if template:
 			templated.body = render_letter_template(template, templated.as_dict())["body"]
 			templated.save()
-		templated = approve(templated)
-		scratch = approve(make_letter(body="<p>No template at all.</p>"))
-		self.assertEqual(templated.letter_no.rsplit("-", 1)[0], scratch.letter_no.rsplit("-", 1)[0])
-		self.assertEqual(serial(scratch.letter_no), serial(templated.letter_no) + 1)
+		scratch = make_letter(body="<p>No template at all.</p>")
+		self.assertEqual(templated.name.rsplit("-", 1)[0], scratch.name.rsplit("-", 1)[0])
+		self.assertEqual(serial(scratch.name), serial(templated.name) + 1)
 
 	def test_correspondence_user_cannot_approve(self):
 		make_user(USER, "Correspondence User")
@@ -154,15 +144,11 @@ class TestCorrespondence(ERPNextTestSuite):
 		frappe.delete_doc("Outgoing Letter", draft.name)
 		self.assertFalse(frappe.db.exists("Outgoing Letter", draft.name))
 
-	def test_incoming_letter_is_numbered_on_registration(self):
-		draft = make_incoming(submit=False)
-		self.assertTrue(draft.name.startswith("IN-DRAFT-"))
-		self.assertFalse(draft.registration_no)
-		frappe.delete_doc("Incoming Letter", draft.name)
-		first = make_incoming()
+	def test_incoming_letter_is_numbered_from_its_series(self):
+		first = make_incoming(submit=False)
 		second = make_incoming()
-		self.assertTrue(first.registration_no)
-		self.assertEqual(serial(second.registration_no), serial(first.registration_no) + 1)
+		self.assertRegex(first.name, r"^IN-\d{4}-\d{4}$")
+		self.assertEqual(serial(second.name), serial(first.name) + 1)
 
 	def test_registered_incoming_letter_is_never_deleted(self):
 		incoming = make_incoming()
@@ -184,13 +170,13 @@ class TestCorrespondence(ERPNextTestSuite):
 
 		letter = approve(make_letter(party_name="Verified Party"))
 		self.assertRegex(letter.verification_token, r"^[0-9a-f]{32}$")
-		self.assertNotIn(letter.letter_no, verify.verification_url(letter.verification_token))
+		self.assertNotIn(letter.name, verify.verification_url(letter.verification_token))
 		self.assertTrue(
 			verify.sijill_letter_qr(letter.verification_token).startswith("data:image/svg+xml;base64,")
 		)
 
 		found = verify.get_verified_letter(letter.verification_token)
-		self.assertEqual(found["letter_no"], letter.letter_no)
+		self.assertEqual(found["letter_no"], letter.name)
 		self.assertEqual(found["party_name"], "Verified Party")
 		self.assertTrue(found["valid"])
 		self.assertEqual(set(found), {"letter_no", "letter_date", "party_name", "issuer", "valid"})
@@ -236,14 +222,14 @@ class TestCorrespondence(ERPNextTestSuite):
 			]
 		)
 		self.assertEqual(letter.references[0].reference_no, "THEIR/77")
-		self.assertEqual(letter.references[1].reference_no, earlier.letter_no)
+		self.assertEqual(letter.references[1].reference_no, earlier.name)
 		self.assertEqual(letter.references[1].reference_subject, earlier.subject)
 
 		draft = make_letter()
 		self.assertRaises(
 			frappe.ValidationError,
 			make_letter,
-			references=[{"reference_doctype": "Outgoing Letter", "reference_name": "OUT-DRAFT-MISSING"}],
+			references=[{"reference_doctype": "Outgoing Letter", "reference_name": "OUT-MISSING"}],
 		)
 		draft.append("references", {"reference_doctype": "Outgoing Letter", "reference_name": draft.name})
 		self.assertRaises(frappe.ValidationError, draft.save)
@@ -327,41 +313,36 @@ class TestCorrespondence(ERPNextTestSuite):
 
 	# --- reminders ----------------------------------------------------------------------------------------------
 
-	def test_reply_reminders(self):
-		make_user(MANAGER, "Correspondence Manager")
-		incoming = make_incoming(reply_required=1, reply_due_date=add_days(nowdate(), 1))
+	def test_reply_reminders_are_standard_notifications(self):
+		due_soon = make_incoming(reply_required=1, reply_due_date=add_days(nowdate(), 2))
+		overdue = make_incoming(reply_required=1, reply_due_date=add_days(nowdate(), -1))
+		draft = make_incoming(submit=False, reply_required=1, reply_due_date=add_days(nowdate(), 2))
 
-		def logs():
-			return frappe.db.count(
-				"Notification Log",
-				{"for_user": MANAGER, "document_type": "Incoming Letter", "document_name": incoming.name},
+		soon = frappe.get_doc("Notification", REPLY_DUE_SOON)
+		late = frappe.get_doc("Notification", REPLY_OVERDUE)
+		self.assertEqual((soon.event, soon.days_in_advance), ("Days Before", 2))
+		self.assertEqual((late.event, late.days_in_advance), ("Days After", 1))
+		for notification in (soon, late):
+			self.assertEqual(notification.channel, "System Notification")
+			self.assertEqual(notification.date_changed, "reply_due_date")
+			self.assertEqual(
+				{r.receiver_by_document_field or r.receiver_by_role for r in notification.recipients},
+				{"owner", "Correspondence Manager"},
 			)
 
-		reminders.send_reply_reminders()
-		self.assertEqual(frappe.db.get_value("Incoming Letter", incoming.name, "reminder_stage"), "Due Soon")
-		self.assertEqual(logs(), 1)
-		reminders.send_reply_reminders()
-		self.assertEqual(logs(), 1)
+		def due(notification):
+			return {doc.name for doc in notification.get_documents_for_today()}
 
-		frappe.db.set_value("Incoming Letter", incoming.name, "reply_due_date", add_days(nowdate(), -1))
-		reminders.send_reply_reminders()
-		self.assertEqual(frappe.db.get_value("Incoming Letter", incoming.name, "reminder_stage"), "Overdue")
-		self.assertEqual(logs(), 2)
-
-		# a new due date starts the reminders again
-		incoming.reload()
-		incoming.reply_due_date = add_days(nowdate(), 10)
-		incoming.save()
-		self.assertFalse(incoming.reminder_stage)
+		self.assertIn(due_soon.name, due(soon))
+		self.assertNotIn(draft.name, due(soon))
+		self.assertIn(overdue.name, due(late))
 
 		# a replied letter is not reminded
-		reply = make_reply(incoming.name)
+		reply = make_reply(overdue.name)
 		reply.body = "<p>Reply.</p>"
 		reply.insert()
 		approve(reply)
-		frappe.db.set_value("Incoming Letter", incoming.name, "reply_due_date", add_days(nowdate(), -1))
-		reminders.send_reply_reminders()
-		self.assertEqual(logs(), 2)
+		self.assertNotIn(overdue.name, due(late))
 
 	# --- email and summary ----------------------------------------------------------------------------------------
 
@@ -390,153 +371,73 @@ class TestCorrespondence(ERPNextTestSuite):
 		summary = api.get_summary(limit=5)
 		self.assertIn("Issued", summary["outgoing"]["by_status"])
 		self.assertIn("Received", summary["incoming"]["by_status"])
-		self.assertTrue(summary["outgoing"]["latest"][0]["letter_no"])
+		self.assertTrue(summary["outgoing"]["latest"][0]["name"])
 		with self.set_user("Guest"):
 			self.assertRaises(frappe.PermissionError, api.get_summary)
 
 
-class TestClientPortal(ERPNextTestSuite):
+class TestLetterPortal(ERPNextTestSuite):
 	def setUp(self):
 		make_company()
 		make_defaults()
-		make_vat_accounts()
 		make_parties()
-		make_item()
-		make_contact()
-		frappe.db.set_single_value(
-			"Correspondence Settings",
-			{
-				"portal_enabled": 1,
-				"show_invoices": 1,
-				"sales_invoice_print_format": frappe.db.get_value(
-					"Print Format", {"doc_type": "Sales Invoice"}
-				),
-				"code_valid_minutes": 10,
-				"session_minutes": 60,
-			},
+		make_portal_user()
+
+	def test_routes_and_menu(self):
+		self.assertIn({"from_route": "/letters", "to_route": "Outgoing Letter"}, hooks.website_route_rules)
+		self.assertIn(
+			{"from_route": "/received-letters", "to_route": "Incoming Letter"}, hooks.website_route_rules
 		)
-		frappe.clear_document_cache("Correspondence Settings", "Correspondence Settings")
-		frappe.cache.delete_value(f"sijill_portal_requests:{portal._digest(CLIENT_EMAIL)}")
-		frappe.cache.delete_value(portal._code_key(CLIENT_EMAIL))
+		self.assertEqual(
+			{item["route"] for item in hooks.standard_portal_menu_items}, {"/letters", "/received-letters"}
+		)
+		for doctype in ("Outgoing Letter", "Incoming Letter"):
+			context = portal.list_context(doctype)
+			self.assertIs(context["get_list"], portal.get_letter_list)
 
-	def request_code(self, email=CLIENT_EMAIL):
-		with patch("frappe.sendmail") as sendmail:
-			answer = portal.request_code(email)
-		code = None
-		if sendmail.called:
-			code = re.search(r"(\d{6})", sendmail.call_args.kwargs["subject"]).group(1)
-		return answer, code
-
-	def test_portal_is_off_until_enabled(self):
-		frappe.db.set_single_value("Correspondence Settings", "portal_enabled", 0)
-		frappe.clear_document_cache("Correspondence Settings", "Correspondence Settings")
-		self.assertRaises(frappe.PermissionError, portal.request_code, CLIENT_EMAIL)
-
-	def test_find_parties(self):
-		self.assertIn(("Customer", CUSTOMER), portal.find_parties("  Client.Portal@Example.com "))
-		self.assertEqual(portal.find_parties("nobody@example.com"), [])
-		self.assertEqual(portal.find_parties("not an email"), [])
-
-	def test_same_answer_whether_or_not_the_email_is_on_file(self):
-		known, code = self.request_code()
-		unknown, no_code = self.request_code("nobody@example.com")
-		self.assertEqual(known, unknown)
-		self.assertTrue(code)
-		self.assertIsNone(no_code)
-		stored = frappe.cache.get_value(portal._code_key(CLIENT_EMAIL))
-		self.assertNotIn(code, str(stored))
-
-	def test_requests_per_email_are_limited(self):
-		for _i in range(portal.MAX_REQUESTS_PER_EMAIL):
-			self.assertTrue(self.request_code()[1])
-		self.assertIsNone(self.request_code()[1])
-
-	def test_wrong_codes_lock_the_code(self):
-		_answer, code = self.request_code()
-		wrong = f"{(int(code) + 1) % 1_000_000:06d}"
-		for _i in range(portal.MAX_ATTEMPTS):
-			self.assertRaises(frappe.AuthenticationError, portal.verify_code, CLIENT_EMAIL, wrong)
-		self.assertRaises(frappe.AuthenticationError, portal.verify_code, CLIENT_EMAIL, code)
-
-	def test_sign_in_and_see_only_own_sent_documents(self):
-		_answer, code = self.request_code()
-		cookies = MagicMock()
-		with patch.object(frappe.local, "cookie_manager", cookies, create=True):
-			self.assertEqual(portal.verify_code(CLIENT_EMAIL, code), {"ok": True})
-		args = cookies.set_cookie.call_args
-		self.assertEqual(args.args[0], portal.COOKIE)
-		self.assertTrue(args.kwargs["httponly"])
-		session = frappe.cache.get_value(portal._session_key(args.args[1]))
-		self.assertIn(("Customer", CUSTOMER), [tuple(p) for p in session["parties"]])
-		# the code works once only
-		self.assertRaises(frappe.AuthenticationError, portal.verify_code, CLIENT_EMAIL, code)
-
+	def test_portal_user_sees_only_own_registered_letters(self):
 		own = approve(make_letter(letter_party_type="Customer", letter_party=CUSTOMER, party_name=None))
 		own_draft = make_letter(letter_party_type="Customer", letter_party=CUSTOMER, party_name=None)
 		other = approve(make_letter())
-		emailed = make_sales_invoice(rate=1000)
-		not_emailed = make_sales_invoice(rate=500)
+		theirs = make_incoming(letter_party_type="Customer", letter_party=CUSTOMER, party_name=None)
+		not_theirs = make_incoming()
+
+		with self.set_user(PORTAL_USER):
+			self.assertEqual(portal.get_user_parties(), [("Customer", CUSTOMER)])
+			outgoing = {row.name for row in portal.get_letter_list("Outgoing Letter")}
+			self.assertIn(own.name, outgoing)
+			self.assertNotIn(own_draft.name, outgoing)
+			self.assertNotIn(other.name, outgoing)
+			incoming = {row.name for row in portal.get_letter_list("Incoming Letter")}
+			self.assertIn(theirs.name, incoming)
+			self.assertNotIn(not_theirs.name, incoming)
+
+			self.assertTrue(portal.has_website_permission(own, "read", PORTAL_USER))
+			self.assertFalse(portal.has_website_permission(own, "write", PORTAL_USER))
+			self.assertFalse(portal.has_website_permission(own_draft, "read", PORTAL_USER))
+			self.assertFalse(portal.has_website_permission(other, "read", PORTAL_USER))
+
+			# the approved letter print opens for its own party only
+			validate_print_permission(own)
+			self.assertRaises(frappe.PermissionError, validate_print_permission, other)
+
+		with self.set_user("Guest"):
+			self.assertEqual(portal.get_user_parties(), [])
+			self.assertEqual(portal.get_letter_list("Outgoing Letter"), [])
+
+
+def make_portal_user():
+	if not frappe.db.exists("User", PORTAL_USER):
 		frappe.get_doc(
 			{
-				"doctype": "Communication",
-				"communication_type": "Communication",
-				"communication_medium": "Email",
-				"sent_or_received": "Sent",
-				"subject": emailed.name,
-				"recipients": CLIENT_EMAIL,
-				"reference_doctype": "Sales Invoice",
-				"reference_name": emailed.name,
+				"doctype": "User",
+				"email": PORTAL_USER,
+				"first_name": "Portal Client",
+				"user_type": "Website User",
+				"send_welcome_email": 0,
 			}
 		).insert(ignore_permissions=True)
-
-		with patch("sijill.correspondence.portal.get_session", return_value=session):
-			data = portal.get_portal_data()
-			self.assertRaises(frappe.PermissionError, portal.download_pdf, "Outgoing Letter", other.name)
-			self.assertRaises(frappe.PermissionError, portal.download_pdf, "Sales Invoice", not_emailed.name)
-			self.assertRaises(frappe.PermissionError, portal.download_pdf, "Customer", CUSTOMER)
-
-		letters = {row["name"] for row in data["letters"]}
-		self.assertIn(own.name, letters)
-		self.assertNotIn(own_draft.name, letters)
-		self.assertNotIn(other.name, letters)
-
-		invoices = {row["name"]: row for row in data["invoices"]}
-		self.assertIn(emailed.name, invoices)
-		self.assertNotIn(not_emailed.name, invoices)
-		row = invoices[emailed.name]
-		self.assertEqual(row["state"], "due")
-		self.assertEqual(row["paid"], 0)
-		self.assertEqual(row["outstanding"], row["total"])
-		# the totals are on the emailed invoices only
-		total = next(t for t in data["totals"] if t["currency"] == emailed.currency)
-		self.assertEqual(
-			total["invoiced"], sum(r["total"] for r in data["invoices"] if r["currency"] == emailed.currency)
-		)
-		self.assertEqual(total["paid"], total["invoiced"] - total["outstanding"])
-
-		with patch("sijill.correspondence.portal.get_session", return_value=None):
-			self.assertRaises(frappe.AuthenticationError, portal.get_portal_data)
-
-	def test_payment_state(self):
-		today = nowdate()
-		row = lambda **v: frappe._dict({"outstanding_amount": 0, "due_date": today, "is_return": 0, **v})  # noqa: E731
-		self.assertEqual(portal.payment_state(row(), 100), "paid")
-		self.assertEqual(portal.payment_state(row(outstanding_amount=100), 100), "due")
-		self.assertEqual(portal.payment_state(row(outstanding_amount=40), 100), "partly_paid")
-		self.assertEqual(
-			portal.payment_state(row(outstanding_amount=40, due_date=add_days(today, -1)), 100), "overdue"
-		)
-		self.assertEqual(portal.payment_state(row(outstanding_amount=-100, is_return=1), -100), "credit_note")
-
-
-def make_contact():
-	if frappe.db.exists("Contact Email", {"email_id": CLIENT_EMAIL}):
-		return
-	frappe.get_doc(
-		{
-			"doctype": "Contact",
-			"first_name": "Portal Client",
-			"email_ids": [{"email_id": CLIENT_EMAIL, "is_primary": 1}],
-			"links": [{"link_doctype": "Customer", "link_name": CUSTOMER}],
-		}
-	).insert(ignore_permissions=True)
+	customer = frappe.get_doc("Customer", CUSTOMER)
+	if PORTAL_USER not in {row.user for row in customer.get("portal_users") or []}:
+		customer.append("portal_users", {"user": PORTAL_USER})
+		customer.save(ignore_permissions=True)

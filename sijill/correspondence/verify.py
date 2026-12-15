@@ -37,13 +37,13 @@ def get_verified_letter(token: str | None) -> dict | None:
 	row = frappe.db.get_value(
 		"Outgoing Letter",
 		{"verification_token": token, "docstatus": ("in", (1, 2))},
-		["letter_no", "letter_date", "party_name", "company", "docstatus"],
+		["name", "letter_date", "party_name", "company", "docstatus"],
 		as_dict=True,
 	)
 	if not row:
 		return None
 	return {
-		"letter_no": row.letter_no,
+		"letter_no": row.name,
 		"letter_date": frappe.utils.formatdate(row.letter_date),
 		"party_name": row.party_name,
 		"issuer": frappe.db.get_value("Company", row.company, "company_name") or row.company,

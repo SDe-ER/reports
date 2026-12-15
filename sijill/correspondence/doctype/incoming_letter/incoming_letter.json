@@ -1,14 +1,13 @@
 {
  "actions": [],
  "allow_import": 1,
- "autoname": "format:IN-DRAFT-{#####}",
+ "autoname": "naming_series:",
  "creation": "2026-12-15 12:00:00.000000",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
-  "registration_no",
   "company",
   "received_on",
   "column_break_head",
@@ -33,33 +32,19 @@
   "column_break_reply",
   "closed",
   "reply_required",
-  "reply_due_date",
-  "reminder_stage"
+  "reply_due_date"
  ],
  "fields": [
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",
-   "label": "Registration Number Series",
+   "label": "Series",
    "options": "IN-.YYYY.-.####",
    "default": "IN-.YYYY.-.####",
    "reqd": 1,
    "no_copy": 1,
    "set_only_once": 1,
-   "description": "The registration number is taken from this series only when the letter is registered (submitted), so drafts never use a number."
-  },
-  {
-   "fieldname": "registration_no",
-   "fieldtype": "Data",
-   "label": "Registration No.",
-   "read_only": 1,
-   "no_copy": 1,
-   "unique": 1,
-   "bold": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "search_index": 1,
-   "description": "Given from the registration series when the letter is registered."
+   "description": "The registration number is given from this series when the letter is saved, like a voucher book."
   },
   {
    "fieldname": "company",
@@ -233,17 +218,7 @@
    "mandatory_depends_on": "eval:doc.reply_required",
    "allow_on_submit": 1,
    "in_list_view": 1,
-   "description": "A reminder goes to the letter's owner and the Correspondence Managers two days before this date and again when it passes without a reply."
-  },
-  {
-   "fieldname": "reminder_stage",
-   "fieldtype": "Data",
-   "label": "Reminder Stage",
-   "hidden": 1,
-   "read_only": 1,
-   "no_copy": 1,
-   "allow_on_submit": 1,
-   "print_hide": 1
+   "description": "A reminder goes to the letter's owner and the Correspondence Managers two days before this date and again the day after it, while the letter still waits for a reply."
   }
  ],
  "is_submittable": 1,
@@ -254,7 +229,7 @@
    "group": "Replies"
   }
  ],
- "modified": "2026-12-15 12:00:00.000000",
+ "modified": "2026-12-15 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Correspondence",
  "name": "Incoming Letter",
@@ -304,7 +279,7 @@
    "role": "Correspondence User"
   }
  ],
- "search_fields": "registration_no,party_name,subject",
+ "search_fields": "party_name,subject,their_reference_no",
  "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",

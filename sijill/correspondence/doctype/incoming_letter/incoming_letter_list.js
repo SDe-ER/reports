@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 
 frappe.listview_settings["Incoming Letter"] = {
-	add_fields: ["status", "registration_no", "reply_required", "reply_due_date"],
+	add_fields: ["status", "reply_required", "reply_due_date"],
 	get_indicator(doc) {
 		if (
 			doc.status === "Received" &&
