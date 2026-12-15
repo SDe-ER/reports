@@ -3,6 +3,9 @@
 
 from frappe.model.document import Document
 
+from sijill.correspondence.utils import sanitize_fields
+
 
 class LetterType(Document):
-	pass
+	def validate(self):
+		sanitize_fields(self)

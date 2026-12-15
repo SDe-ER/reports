@@ -11,8 +11,9 @@ from frappe.utils import flt, now_datetime
 from sijill.correspondence.utils import (
 	get_template_context,
 	render_text,
-	sanitize_body,
+	sanitize_fields,
 	set_company,
+	validate_attachments,
 	validate_party,
 )
 
@@ -23,7 +24,7 @@ REFERENCE_NO_FIELD = {"Outgoing Letter": "name", "Incoming Letter": "their_refer
 
 class OutgoingLetter(Document):
 	def validate(self):
-		sanitize_body(self, "body")
+		sanitize_fields(self)
 		set_company(self)
 		validate_party(self)
 		self.validate_letter_type()
@@ -48,6 +49,7 @@ class OutgoingLetter(Document):
 			)
 
 	def before_update_after_submit(self):
+		validate_attachments(self)
 		if self.sent_via and not self.sent_on:
 			self.sent_on = now_datetime()
 		self.set_status()
@@ -76,11 +78,17 @@ class OutgoingLetter(Document):
 			["docstatus", "company", "their_reference_no", "their_letter_date"],
 			as_dict=True,
 		)
-		if not incoming or incoming.docstatus == 2:
+		# one message for both, so it does not tell which numbers exist
+		if not incoming or not frappe.has_permission("Incoming Letter", "read", self.in_reply_to):
+			frappe.throw(
+				_("{0} {1} does not exist or you do not have access to it.").format(
+					_("Incoming Letter"), self.in_reply_to
+				)
+			)
+		if incoming.docstatus == 2:
 			frappe.throw(_("Incoming Letter {0} is cancelled or does not exist.").format(self.in_reply_to))
 		if incoming.company != self.company:
 			frappe.throw(_("Incoming Letter {0} belongs to another company.").format(self.in_reply_to))
-		frappe.has_permission("Incoming Letter", "read", self.in_reply_to, throw=True)
 		self.their_reference = incoming.their_reference_no
 		self.their_letter_date = incoming.their_letter_date
 
@@ -104,7 +112,13 @@ class OutgoingLetter(Document):
 				],
 				as_dict=True,
 			)
-			if not ref or ref.docstatus == 2:
+			if not ref or not frappe.has_permission(row.reference_doctype, "read", row.reference_name):
+				frappe.throw(
+					_("{0} {1} does not exist or you do not have access to it.").format(
+						_(row.reference_doctype), row.reference_name
+					)
+				)
+			if ref.docstatus == 2:
 				frappe.throw(
 					_("Row {0}: {1} {2} is cancelled or does not exist.").format(
 						row.idx, _(row.reference_doctype), row.reference_name
@@ -114,7 +128,6 @@ class OutgoingLetter(Document):
 				frappe.throw(
 					_("Row {0}: {1} belongs to another company.").format(row.idx, row.reference_name)
 				)
-			frappe.has_permission(row.reference_doctype, "read", row.reference_name, throw=True)
 			row.reference_subject = ref.subject
 			row.reference_date = ref.get(REFERENCE_DATE_FIELD[row.reference_doctype])
 			row.reference_no = ref.get(REFERENCE_NO_FIELD[row.reference_doctype]) or row.reference_name
@@ -219,6 +232,8 @@ def _update_delivery(name, values):
 		frappe.throw(_("Letter {0} is not approved.").format(name))
 	letter.update(values)
 	letter.flags.ignore_permissions = True
+	# a letter it cites may have been cancelled since; that does not stop its delivery
+	letter.flags.ignore_links = True
 	letter.save()
 
 

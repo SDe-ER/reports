@@ -11,14 +11,14 @@ from sijill.correspondence.utils import (
 	get_template_context,
 	render_text,
 	sample_letter,
-	sanitize_body,
+	sanitize_fields,
 	set_company,
 )
 
 
 class LetterTemplate(Document):
 	def validate(self):
-		sanitize_body(self, "body")
+		sanitize_fields(self)
 		self.validate_renders()
 
 	def on_update(self):

@@ -342,6 +342,41 @@ class TestCorrespondence(ERPNextTestSuite):
 			self.assertNotIn("<script", text)
 		self.assertNotIn("onerror", preview(body=payload))
 
+	def test_plain_fields_and_attachments_print_no_code(self):
+		payload = "\"x<img src=x onerror='alert(1)'>\""
+		incoming = make_incoming(subject=payload)
+		letter = make_letter(subject=payload, cc=payload, attention=payload, in_reply_to=incoming.name)
+		self.assertEqual(make_letter(subject="Pipes < 50 mm & fittings").subject, "Pipes < 50 mm & fittings")
+		approve(letter)
+		for doctype, name in (("Incoming Letter", incoming.name), ("Outgoing Letter", letter.name)):
+			self.assertNotIn("onerror", frappe.get_print(doctype, name, print_format="Standard"))
+		for attachment in ("x<img src=x onerror='alert(1)'>", "javascript:alert(1)", '/files/a"b.png'):
+			self.assertRaises(frappe.ValidationError, make_incoming, attachment=attachment)
+
+	def test_pasted_image_is_kept_as_a_file(self):
+		png = (
+			"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+		)
+		letter = make_letter(body=f'<p>See:</p><img src="data:image/png;base64,{png}">')
+		self.assertIn('src="/private/files/', letter.body)
+		self.assertTrue(
+			frappe.db.exists("File", {"attached_to_doctype": letter.doctype, "attached_to_name": letter.name})
+		)
+
+	def test_forbidden_and_missing_letters_give_the_same_message(self):
+		make_user(USER, "Correspondence User")
+		other = make_incoming(company="_Test Company")
+		frappe.get_doc(
+			{"doctype": "User Permission", "user": USER, "allow": "Company", "for_value": COMPANY}
+		).insert(ignore_permissions=True)
+		messages = []
+		with self.set_user(USER):
+			for name in (other.name, "IN-MISSING"):
+				with self.assertRaises(frappe.ValidationError) as error:
+					make_letter(in_reply_to=name)
+				messages.append(str(error.exception).replace(name, ""))
+		self.assertEqual(messages[0], messages[1])
+
 	def test_template_values_cannot_query_projects(self):
 		make_user(USER, "Correspondence User")
 		project = frappe.get_doc(
@@ -510,17 +545,28 @@ class TestCorrespondence(ERPNextTestSuite):
 		).insert(ignore_permissions=True)
 		letter.reload()
 		self.assertEqual(letter.status, "Sent")
+		second = frappe.copy_doc(email)
+		second.recipients = "right@example.com"
+		second.insert(ignore_permissions=True)
 		email.delete(ignore_permissions=True)
 		letter.reload()
+		self.assertEqual((letter.status, letter.received_by), ("Sent", "right@example.com"))
+		second.delete(ignore_permissions=True)
+		letter.reload()
 		self.assertEqual((letter.status, letter.sent_via, letter.sent_on), ("Issued", None, None))
+		self.assertIsNone(letter.received_by)
 
 	def test_cited_letter_can_be_cancelled(self):
 		first = approve(make_letter())
-		approve(
+		second = approve(
 			make_letter(references=[{"reference_doctype": "Outgoing Letter", "reference_name": first.name}])
 		)
 		apply_workflow(first.as_dict(), "Cancel")
 		self.assertEqual(frappe.db.get_value("Outgoing Letter", first.name, "status"), "Cancelled")
+		# the letter that cites it is still delivered and filed
+		mark_sent(second.name, "Courier")
+		archive(second.name)
+		self.assertEqual(frappe.db.get_value("Outgoing Letter", second.name, "status"), "Archived")
 
 	def test_print_shows_paid_and_balance_only_when_paid(self):
 		certificate = make_letter(letter_type="Salary Certificate", total_amount=10000)

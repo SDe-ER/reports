@@ -8,6 +8,7 @@ import re
 
 import frappe
 from frappe import _
+from frappe.core.doctype.file.utils import extract_images_from_doc
 from frappe.utils import escape_html, flt, fmt_money, formatdate, sanitize_html
 
 PARTY_NAME_FIELD = {
@@ -58,11 +59,31 @@ def set_company(doc):
 		)
 
 
-def sanitize_body(doc, fieldname):
-	"""Frappe leaves a value that parses as JSON unsanitised, and a quoted string is valid JSON. Letter text is
-	printed as HTML, for our managers and for customers, so it is always sanitised."""
-	if doc.get(fieldname):
-		doc.set(fieldname, sanitize_html(doc.get(fieldname), always_sanitize=True))
+FILE_URL_PREFIXES = ("/files/", "/private/files/", "http://", "https://")
+
+
+def sanitize_fields(doc):
+	"""Frappe's own sanitiser skips attachments and any value that parses as JSON (a quoted string is valid JSON),
+	and its Standard print format prints most fields as HTML. Letters are printed for our managers and for
+	customers, so every text a user can write is always sanitised here."""
+	for df in doc.meta.fields:
+		value = doc.get(df.fieldname)
+		if not value or not isinstance(value, str):
+			continue
+		if df.fieldtype == "Text Editor":
+			# a pasted image is still a data: URL, which the sanitiser drops: save it as a file first, as Frappe does
+			extract_images_from_doc(doc, df.fieldname)
+			doc.set(df.fieldname, sanitize_html(doc.get(df.fieldname), always_sanitize=True))
+		elif df.fieldtype in ("Data", "Small Text") and re.search(r"<[A-Za-z/!?]", value):
+			doc.set(df.fieldname, sanitize_html(value, always_sanitize=True))
+	validate_attachments(doc)
+
+
+def validate_attachments(doc):
+	for df in doc.meta.get("fields", {"fieldtype": "Attach"}):
+		value = doc.get(df.fieldname)
+		if value and (not value.startswith(FILE_URL_PREFIXES) or re.search(r'[<>"]', value)):
+			frappe.throw(_("{0} is not a valid file address.").format(_(df.label)))
 
 
 def validate_party(doc):

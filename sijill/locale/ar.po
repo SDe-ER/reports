@@ -909,3 +909,9 @@ msgstr "اختر طريقة إرسال الخطاب."
 
 msgid "You do not have access to this file."
 msgstr "ليس لديك صلاحية على هذا الملف."
+
+msgid "{0} is not a valid file address."
+msgstr "{0} ليس عنوان ملف صحيحًا."
+
+msgid "{0} {1} does not exist or you do not have access to it."
+msgstr "{0} {1} غير موجود أو ليس لديك صلاحية عليه."

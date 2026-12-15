@@ -33,14 +33,15 @@ def on_communication(doc, method=None):
 
 
 def on_communication_deleted(doc, method=None):
-	"""Undo in the email composer deletes the Communication before the email goes out: the letter is not sent then.
-	An older Communication was really sent, so deleting it changes nothing."""
+	"""Undo in the email composer deletes the queued email and then the Communication: the letter is not sent then.
+	An older Communication, or one whose email is still in the queue list, was really sent: nothing changes."""
 	if (
 		doc.reference_doctype != "Outgoing Letter"
 		or not doc.reference_name
 		or doc.communication_medium != "Email"
 		or doc.sent_or_received != "Sent"
 		or time_diff_in_seconds(now_datetime(), doc.creation) > UNDO_SECONDS
+		or frappe.db.exists("Email Queue", {"communication": doc.name})
 		or not frappe.db.exists("Outgoing Letter", doc.reference_name)
 	):
 		return
@@ -53,5 +54,23 @@ def on_communication_deleted(doc, method=None):
 		or time_diff_in_seconds(letter.sent_on, doc.creation) < 0
 	):
 		return
-	letter.db_set({"sent_via": None, "sent_on": None, "received_by": None}, update_modified=False)
+	# another email of this letter that went out is its delivery
+	other = frappe.db.get_value(
+		"Communication",
+		{
+			"reference_doctype": "Outgoing Letter",
+			"reference_name": letter.name,
+			"communication_medium": "Email",
+			"sent_or_received": "Sent",
+			"name": ("!=", doc.name),
+			"creation": (">=", doc.creation),
+		},
+		["creation", "recipients"],
+		as_dict=True,
+		order_by="creation asc",
+	)
+	values = {"sent_via": "Email" if other else None, "sent_on": other.creation if other else None}
+	if letter.received_by == (doc.recipients or "")[:140]:
+		values["received_by"] = (other.recipients or "")[:140] if other else None
+	letter.db_set(values, update_modified=False)
 	letter.set_status(update=True)
