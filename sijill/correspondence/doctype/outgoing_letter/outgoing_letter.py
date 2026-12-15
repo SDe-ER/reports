@@ -78,7 +78,6 @@ class OutgoingLetter(Document):
 			["docstatus", "company", "their_reference_no", "their_letter_date"],
 			as_dict=True,
 		)
-		# one message for both, so it does not tell which numbers exist
 		if not incoming or not frappe.has_permission("Incoming Letter", "read", self.in_reply_to):
 			frappe.throw(
 				_("{0} {1} does not exist or you do not have access to it.").format(

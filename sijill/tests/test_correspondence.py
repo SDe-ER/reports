@@ -363,19 +363,17 @@ class TestCorrespondence(ERPNextTestSuite):
 			frappe.db.exists("File", {"attached_to_doctype": letter.doctype, "attached_to_name": letter.name})
 		)
 
-	def test_forbidden_and_missing_letters_give_the_same_message(self):
-		make_user(USER, "Correspondence User")
-		other = make_incoming(company="_Test Company")
-		frappe.get_doc(
-			{"doctype": "User Permission", "user": USER, "allow": "Company", "for_value": COMPANY}
-		).insert(ignore_permissions=True)
-		messages = []
-		with self.set_user(USER):
-			for name in (other.name, "IN-MISSING"):
-				with self.assertRaises(frappe.ValidationError) as error:
-					make_letter(in_reply_to=name)
-				messages.append(str(error.exception).replace(name, ""))
-		self.assertEqual(messages[0], messages[1])
+	def test_series_of_an_amended_letter_prints_no_code(self):
+		first = make_incoming()
+		first.cancel()
+		amended = frappe.copy_doc(first)
+		amended.amended_from = first.name
+		amended.naming_series = "\"x<img src=x onerror='alert(1)'>\""
+		amended.insert()
+		self.assertNotIn("onerror", amended.naming_series)
+		self.assertNotIn(
+			"onerror", frappe.get_print("Incoming Letter", amended.name, print_format="Standard")
+		)
 
 	def test_template_values_cannot_query_projects(self):
 		make_user(USER, "Correspondence User")

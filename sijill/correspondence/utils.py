@@ -74,7 +74,7 @@ def sanitize_fields(doc):
 			# a pasted image is still a data: URL, which the sanitiser drops: save it as a file first, as Frappe does
 			extract_images_from_doc(doc, df.fieldname)
 			doc.set(df.fieldname, sanitize_html(doc.get(df.fieldname), always_sanitize=True))
-		elif df.fieldtype in ("Data", "Small Text") and re.search(r"<[A-Za-z/!?]", value):
+		elif df.fieldtype in ("Data", "Small Text", "Select") and re.search(r"<[A-Za-z/!?]", value):
 			doc.set(df.fieldname, sanitize_html(value, always_sanitize=True))
 	validate_attachments(doc)
 
