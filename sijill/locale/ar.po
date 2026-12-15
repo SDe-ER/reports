@@ -1053,6 +1053,22 @@ msgctxt "Outgoing Letter"
 msgid "Official Number Series"
 msgstr "سلسلة الرقم الرسمي"
 
+msgctxt "Incoming Letter"
+msgid "Registration Number Series"
+msgstr "سلسلة رقم القيد"
+
+msgctxt "Incoming Letter"
+msgid "Registration No."
+msgstr "رقم القيد"
+
+msgctxt "Incoming Letter"
+msgid "The registration number is taken from this series only when the letter is registered (submitted), so drafts never use a number."
+msgstr "يؤخذ رقم القيد من هذه السلسلة عند قيد الخطاب (اعتماده) فقط، فلا تستهلك المسودات أي رقم."
+
+msgctxt "Incoming Letter"
+msgid "Given from the registration series when the letter is registered."
+msgstr "يُعطى من سلسلة القيد عند قيد الخطاب."
+
 msgctxt "Outgoing Letter"
 msgid "Contract"
 msgstr "العقد"

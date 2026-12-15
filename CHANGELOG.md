@@ -16,7 +16,8 @@ All notable changes to Sijill are recorded here. The format follows
 - Approval workflow "Outgoing Letter Approval": Draft, Awaiting Approval, Rejected, Approved, Cancelled. The official
   number (Letter No., from the Official Number Series) is given only on approval, in the same transaction, so drafts
   and rejected letters never use one and the series has no gaps. A letter written without a template is numbered the
-  same way. Approved and cancelled letters cannot be deleted, only cancelled, and keep their number.
+  same way. Approved and cancelled letters cannot be deleted, only cancelled, and keep their number. Incoming
+  Letters work the same way: the Registration No. is given only when the letter is registered (submitted).
 - Templates are optional. Choosing one copies its text into the letter, where it stays editable; the template never
   changes. Placeholder values are HTML-escaped.
 - Reply to an Incoming Letter: a new Outgoing Letter with "Re:", the sender's reference and a link back. The

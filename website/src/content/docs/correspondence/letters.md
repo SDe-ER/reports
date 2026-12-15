@@ -29,7 +29,9 @@ The **Correspondence** page keeps the company's official letters: **Outgoing Let
 | Cancelled | Correspondence Manager | The letter keeps its number and is marked cancelled. |
 
 The number is taken only at approval, so the series has no gaps. Approved and cancelled letters cannot be deleted.
-Set the series format in the **Official Number Series** field options (Customize Form or Document Naming Settings).
+Each series restarts every year when it contains `.YYYY.`, like a voucher book. Set the series format in the
+**Official Number Series** field options (Customize Form or Document Naming Settings). Incoming letters work the
+same way: the **Registration No.** is given only when the letter is registered.
 
 ## Printing, sending and verifying
 

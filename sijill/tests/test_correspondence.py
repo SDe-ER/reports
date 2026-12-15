@@ -154,6 +154,16 @@ class TestCorrespondence(ERPNextTestSuite):
 		frappe.delete_doc("Outgoing Letter", draft.name)
 		self.assertFalse(frappe.db.exists("Outgoing Letter", draft.name))
 
+	def test_incoming_letter_is_numbered_on_registration(self):
+		draft = make_incoming(submit=False)
+		self.assertTrue(draft.name.startswith("IN-DRAFT-"))
+		self.assertFalse(draft.registration_no)
+		frappe.delete_doc("Incoming Letter", draft.name)
+		first = make_incoming()
+		second = make_incoming()
+		self.assertTrue(first.registration_no)
+		self.assertEqual(serial(second.registration_no), serial(first.registration_no) + 1)
+
 	def test_registered_incoming_letter_is_never_deleted(self):
 		incoming = make_incoming()
 		self.assertRaises(

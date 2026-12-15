@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
+from frappe.model.naming import make_autoname
 
 from sijill.correspondence.utils import set_company, validate_party
 
@@ -18,16 +19,22 @@ class IncomingLetter(Document):
 		self.reset_reminder()
 		self.set_status()
 
+	def before_submit(self):
+		"""Like a voucher book: the registration number is taken only when the letter is registered, in the same
+		transaction, so drafts never use one and the series has no gaps."""
+		if not self.registration_no:
+			self.registration_no = make_autoname(self.naming_series, doc=self)
+
 	def before_update_after_submit(self):
 		self.reset_reminder()
 		self.set_status()
 
 	def on_trash(self):
 		"""A registered letter keeps its number for good: it can be cancelled, never deleted."""
-		if self.docstatus != 0:
+		if self.docstatus != 0 or self.registration_no:
 			frappe.throw(
 				_("Letter {0} is registered and keeps its number. Cancel it instead of deleting it.").format(
-					self.name
+					self.registration_no or self.name
 				),
 				frappe.PermissionError,
 			)
@@ -88,6 +95,7 @@ def make_reply(source_name: str, target_doc=None):
 				"validation": {"docstatus": ["=", 1]},
 				"field_no_map": [
 					"naming_series",
+					"registration_no",
 					"status",
 					"letter_type",
 					"subject",

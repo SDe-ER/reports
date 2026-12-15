@@ -1,13 +1,14 @@
 {
  "actions": [],
  "allow_import": 1,
- "autoname": "naming_series:",
+ "autoname": "format:IN-DRAFT-{#####}",
  "creation": "2026-12-15 12:00:00.000000",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "registration_no",
   "company",
   "received_on",
   "column_break_head",
@@ -39,12 +40,26 @@
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",
-   "label": "Series",
+   "label": "Registration Number Series",
    "options": "IN-.YYYY.-.####",
    "default": "IN-.YYYY.-.####",
    "reqd": 1,
    "no_copy": 1,
-   "set_only_once": 1
+   "set_only_once": 1,
+   "description": "The registration number is taken from this series only when the letter is registered (submitted), so drafts never use a number."
+  },
+  {
+   "fieldname": "registration_no",
+   "fieldtype": "Data",
+   "label": "Registration No.",
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "bold": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "description": "Given from the registration series when the letter is registered."
   },
   {
    "fieldname": "company",
@@ -289,7 +304,7 @@
    "role": "Correspondence User"
   }
  ],
- "search_fields": "party_name,subject",
+ "search_fields": "registration_no,party_name,subject",
  "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",

@@ -19,6 +19,7 @@ OUT_FIELDS = [
 ]
 IN_FIELDS = [
 	"name",
+	"registration_no",
 	"received_on",
 	"letter_type",
 	"party_name",
