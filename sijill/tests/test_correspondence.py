@@ -10,7 +10,13 @@ from frappe.www.printview import validate_print_permission
 from sijill import hooks
 from sijill.correspondence import api, portal, verify
 from sijill.correspondence.doctype.incoming_letter.incoming_letter import make_reply
-from sijill.correspondence.doctype.outgoing_letter.outgoing_letter import render_letter_template
+from sijill.correspondence.doctype.letter_template.letter_template import preview
+from sijill.correspondence.doctype.outgoing_letter.outgoing_letter import (
+	archive,
+	attach_signed_copy,
+	mark_sent,
+	render_letter_template,
+)
 from sijill.correspondence.setup import REPLY_DUE_SOON, REPLY_OVERDUE, WORKFLOW, make_defaults
 from sijill.sijill.report.ksa_vat_return.test_ksa_vat_return import (
 	COMPANY,
@@ -287,6 +293,73 @@ class TestCorrespondence(ERPNextTestSuite):
 		)
 		self.assertRaises(frappe.ValidationError, broken.insert)
 
+	def test_template_text_is_never_run_as_code(self):
+		make_user(USER, "Correspondence User")
+		attacks = (
+			"{{ frappe.db.sql('select 1') }}",
+			"{{ frappe.get_all('User') }}",
+			"{{ party_name.__class__ }}",
+			"{% for u in frappe.get_all('User') %}{{ u.name }}{% endfor %}",
+			"{{&nbsp;frappe.session.user&nbsp;}}",
+			"{# x #}",
+			"{{ unknown_name }}",
+		)
+		with self.set_user(USER):
+			for text in attacks:
+				self.assertRaises(frappe.ValidationError, preview, body=text)
+				self.assertRaises(frappe.ValidationError, preview, body="<p>x</p>", subject=text)
+			self.assertIn("Example Contracting Co.", preview(body="<p>{{&nbsp;party_name }}</p>"))
+		for field in ("subject", "body"):
+			template = frappe.get_doc(
+				{
+					"doctype": "Letter Template",
+					"template_name": f"_Test Code In {field}",
+					"letter_type": "Letter",
+					"language": "English",
+					"body": "<p>x</p>",
+					field: attacks[0],
+				}
+			)
+			self.assertRaises(frappe.ValidationError, template.insert)
+
+	def test_placeholder_value_is_not_rendered_again(self):
+		template = frappe.db.get_value("Letter Template", {"letter_type": "Letter", "language": "English"})
+		result = render_letter_template(template, {"party_name": "{{ company }}", "company": COMPANY})
+		self.assertIn("Dear {{ company }}", result["body"])
+
+	def test_subject_is_plain_text(self):
+		template = frappe.get_doc(
+			{
+				"doctype": "Letter Template",
+				"template_name": "_Test Subject Template",
+				"letter_type": "Letter",
+				"language": "English",
+				"subject": "Claim - {{ party_name }}",
+				"body": "<p>{{ party_name }}</p>",
+			}
+		).insert()
+		result = render_letter_template(template.name, {"party_name": "Roads & Bridges"})
+		self.assertEqual(result["subject"], "Claim - Roads & Bridges")
+		self.assertEqual(result["body"], "<p>Roads &amp; Bridges</p>")
+
+	def test_letter_head_follows_the_company(self):
+		names = []
+		for company in (COMPANY, "_Test Company"):
+			name = f"_Test Letter Head {company}"
+			if not frappe.db.exists("Letter Head", name):
+				frappe.get_doc(
+					{"doctype": "Letter Head", "letter_head_name": name, "source": "HTML", "content": "x"}
+				).insert()
+			frappe.db.set_value("Company", company, "default_letter_head", name)
+			frappe.clear_document_cache("Company", company)
+			names.append(name)
+		letter = make_letter()
+		self.assertEqual(letter.letter_head, names[0])
+		letter.company = "_Test Company"
+		letter.save()
+		self.assertEqual(letter.letter_head, names[1])
+		self.assertEqual(make_letter(letter_head=names[1]).letter_head, names[1])
+
 	def test_one_default_template_per_type_and_language(self):
 		names = []
 		for i in range(2):
@@ -364,6 +437,72 @@ class TestCorrespondence(ERPNextTestSuite):
 		self.assertEqual(letter.status, "Sent")
 		self.assertEqual(letter.sent_via, "Email")
 		self.assertEqual(letter.received_by, "party@example.com")
+
+	def test_email_copy_keeps_the_delivery_record(self):
+		letter = approve(make_letter())
+		mark_sent(letter.name, "By Hand", "2026-12-01 10:00:00", "Ahmed")
+		frappe.get_doc(
+			{
+				"doctype": "Communication",
+				"communication_type": "Communication",
+				"communication_medium": "Email",
+				"sent_or_received": "Sent",
+				"subject": letter.subject,
+				"recipients": "colleague@example.com",
+				"reference_doctype": "Outgoing Letter",
+				"reference_name": letter.name,
+			}
+		).insert(ignore_permissions=True)
+		letter.reload()
+		self.assertEqual((letter.sent_via, letter.received_by), ("By Hand", "Ahmed"))
+		self.assertEqual(str(letter.sent_on), "2026-12-01 10:00:00")
+
+	def test_correspondence_user_records_the_delivery(self):
+		make_user(USER, "Correspondence User")
+		draft = make_letter()
+		letter = approve(make_letter())
+		hidden = frappe.get_doc(
+			{"doctype": "File", "file_name": "hidden.txt", "content": "hidden letter copy", "is_private": 1}
+		).insert()
+		with self.set_user(USER):
+			self.assertFalse(frappe.has_permission("Outgoing Letter", "submit", letter.name))
+			mark_sent(letter.name, "Courier")
+			own = frappe.get_doc(
+				{"doctype": "File", "file_name": "signed.txt", "content": "signed copy", "is_private": 1}
+			).insert()
+			attach_signed_copy(letter.name, own.file_url)
+			self.assertRaises(frappe.PermissionError, attach_signed_copy, letter.name, hidden.file_url)
+			self.assertRaises(
+				frappe.PermissionError, attach_signed_copy, letter.name, "/private/files/no.txt"
+			)
+			self.assertRaises(frappe.ValidationError, mark_sent, letter.name, "Pigeon")
+			self.assertRaises(frappe.ValidationError, mark_sent, draft.name, "Courier")
+			archive(letter.name)
+		letter.reload()
+		self.assertEqual((letter.status, letter.sent_via, letter.docstatus), ("Archived", "Courier", 1))
+		self.assertEqual(letter.signed_copy, own.file_url)
+		with self.set_user("Guest"):
+			self.assertRaises(frappe.PermissionError, archive, letter.name)
+
+	def test_open_incoming_letter_does_not_lose_the_reply(self):
+		incoming = make_incoming()
+		open_form = frappe.get_doc("Incoming Letter", incoming.name)
+		reply = make_reply(incoming.name)
+		reply.body = "<p>Reply.</p>"
+		reply.insert()
+		approve(reply)
+		open_form.reply_required = 1
+		open_form.reply_due_date = add_days(nowdate(), 5)
+		open_form.save()
+		open_form.reload()
+		self.assertEqual((open_form.status, open_form.reply_letter), ("Replied", reply.name))
+
+	def test_awaiting_reply_lists_only_letters_that_need_one(self):
+		make_incoming()
+		overdue = make_incoming(reply_required=1, reply_due_date="2020-01-01")
+		rows = api.get_summary(limit=50)["incoming"]["awaiting_reply"]
+		self.assertEqual(rows[0].name, overdue.name)
+		self.assertTrue(all(row.reply_due_date for row in rows))
 
 	def test_summary_is_read_only(self):
 		approve(make_letter())

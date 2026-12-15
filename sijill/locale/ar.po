@@ -888,3 +888,24 @@ msgstr "خطاباتنا إليكم"
 
 msgid "Letters from You"
 msgstr "خطاباتكم إلينا"
+
+msgid "Apply Template"
+msgstr "تطبيق القالب"
+
+msgid "Attach Signed Copy"
+msgstr "إرفاق النسخة الموقعة"
+
+msgid "Only placeholders such as {0} can be used in a template."
+msgstr "يمكن استخدام المتغيرات فقط في القالب، مثل {0}."
+
+msgid "Unknown placeholder: {0}"
+msgstr "متغير غير معروف: {0}"
+
+msgid "Letter {0} is not approved."
+msgstr "الخطاب {0} غير معتمد."
+
+msgid "Select how the letter was sent."
+msgstr "اختر طريقة إرسال الخطاب."
+
+msgid "You do not have access to this file."
+msgstr "ليس لديك صلاحية على هذا الملف."

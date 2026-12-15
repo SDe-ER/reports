@@ -20,7 +20,8 @@ All notable changes to Sijill are recorded here. The format follows
   Document Naming Settings). A letter written without a template is numbered the same way. Approved and cancelled
   letters cannot be deleted, only cancelled, and keep their number.
 - Templates are optional. Choosing one copies its text into the letter, where it stays editable; the template never
-  changes. Placeholder values are HTML-escaped.
+  changes. Placeholder values are HTML-escaped. Only the listed placeholders are replaced: template text is never run
+  as code, so it cannot read other records.
 - Reply to an Incoming Letter: a new Outgoing Letter with "Re:", the sender's reference and a link back. The
   Incoming Letter shows Replied and its reply. References print as "Ref:" lines with the letter number.
 - Amounts on financial letters (clearance, claims): total, paid and balance as document fields only. No GL entry. They are in the company's currency.
@@ -33,7 +34,8 @@ All notable changes to Sijill are recorded here. The format follows
   the letter still waits for a reply.
 - Links to Project and Contract on both letters, with the letters shown on the Project, Contract, Customer and
   Supplier dashboards.
-- Send by email from the letter (standard email composer); the letter is marked Sent.
+- Send by email from the letter (standard email composer); the letter is marked Sent. Correspondence Users can also mark
+  a letter as sent, attach the signed copy and archive it, without the right to submit letters.
 - Word-like editor toolbar on letters and templates: font and line spacing added to the standard editor.
 - Letters on the standard customer and supplier portal: a contact added under Portal Users on the Customer or
   Supplier signs in the standard way (a password, or a link by email when System Settings > Login with email link is

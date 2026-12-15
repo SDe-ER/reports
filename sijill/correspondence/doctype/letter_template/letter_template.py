@@ -38,7 +38,7 @@ class LetterTemplate(Document):
 		context = get_template_context(sample_letter(letter_type=self.letter_type))
 		for field in ("subject", "body"):
 			try:
-				render_text(self.get(field), context)
+				render_text(self.get(field), context, as_html=field == "body")
 			except Exception as e:
 				frappe.throw(
 					_("{0} cannot be rendered: {1}").format(
@@ -48,12 +48,12 @@ class LetterTemplate(Document):
 				)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET"])
 def get_placeholders() -> dict:
 	return {key: _(label) for key, label in PLACEHOLDERS.items()}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def preview(
 	body: str | None = None,
 	subject: str | None = None,
@@ -90,7 +90,7 @@ def preview(
 		{
 			"party_name": values["party_name"],
 			"attention": values["attention"],
-			"subject": render_text(subject, context) or values["subject"],
+			"subject": render_text(subject, context, as_html=False) or values["subject"],
 			"body": render_text(body, context),
 			"has_amounts": frappe.db.get_value("Letter Type", letter_type, "has_amounts")
 			if letter_type

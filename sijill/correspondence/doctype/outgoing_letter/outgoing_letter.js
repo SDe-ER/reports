@@ -3,7 +3,7 @@
 
 const PARTY_TYPES = ["Customer", "Supplier", "Employee"];
 const PARTY_NAME_FIELD = { Customer: "customer_name", Supplier: "supplier_name", Employee: "employee_name" };
-const RENDER = "sijill.correspondence.doctype.outgoing_letter.outgoing_letter.render_letter_template";
+const METHODS = "sijill.correspondence.doctype.outgoing_letter.outgoing_letter";
 
 frappe.ui.form.on("Outgoing Letter", {
 	setup(frm) {
@@ -20,16 +20,30 @@ frappe.ui.form.on("Outgoing Letter", {
 
 	refresh(frm) {
 		sijill.letters.setup_editor(frm, "body");
-		if (frm.doc.docstatus === 1 && frm.doc.status !== "Archived") {
+		if (frm.doc.docstatus === 0 && frm.doc.letter_template) {
+			frm.add_custom_button(__("Apply Template"), () => confirm_template(frm));
+		}
+		if (frm.doc.docstatus === 1 && frm.perm[0]?.write) {
+			frm.add_custom_button(__("Attach Signed Copy"), () => attach_signed_copy(frm));
+		}
+		if (frm.doc.docstatus === 1 && frm.perm[0]?.write && frm.doc.status !== "Archived") {
 			frm.add_custom_button(__("Send by Email"), () => send_email(frm));
 			if (!frm.doc.sent_on) {
 				frm.add_custom_button(__("Mark as Sent"), () => mark_sent(frm));
 			}
-			frm.add_custom_button(__("Archive", null, "Outgoing Letter"), () => {
-				frm.set_value("archived", 1);
-				frm.save("Update");
-			});
+			frm.add_custom_button(__("Archive", null, "Outgoing Letter"), () =>
+				update_delivery(frm, "archive")
+			);
 		}
+	},
+
+	// a first save gives the letter its number: keep knowing that its text is untouched template text
+	before_save(frm) {
+		frm.__rendered_here = frm.__rendered?.docname === frm.doc.name;
+	},
+
+	after_save(frm) {
+		if (frm.__rendered_here) frm.__rendered.docname = frm.doc.name;
 	},
 
 	letter_party_type(frm) {
@@ -59,18 +73,33 @@ frappe.ui.form.on("Outgoing Letter", {
 
 	async letter_template(frm) {
 		if (!frm.doc.letter_template) return;
-		const has_text = strip_html(frm.doc.body);
-		const go = () => apply_template(frm);
-		if (has_text) {
-			frappe.confirm(__("Replace the subject and body with the template text?"), go);
-		} else {
-			go();
-		}
+		confirm_template(frm);
 	},
 
 	total_amount: set_balance,
 	paid_amount: set_balance,
 });
+
+// The template is applied as soon as the letter type is chosen, before most values are entered. While nobody has
+// edited its text, fill it again when one of those values changes.
+const rerender = frappe.utils.debounce((frm) => {
+	if (frm.doc.letter_template && is_untouched(frm)) apply_template(frm);
+}, 400);
+const TEMPLATE_FIELDS = [
+	"company",
+	"letter_date",
+	"party_name",
+	"attention",
+	"project",
+	"their_reference",
+	"their_letter_date",
+	"currency",
+	"total_amount",
+	"paid_amount",
+	"signatory_name",
+	"signatory_designation",
+];
+frappe.ui.form.on("Outgoing Letter", Object.fromEntries(TEMPLATE_FIELDS.map((f) => [f, rerender])));
 
 frappe.ui.form.on("Letter Reference", {
 	reference_doctype(frm, cdt, cdn) {
@@ -89,23 +118,68 @@ function set_balance(frm) {
 	frm.set_value("balance_amount", flt(frm.doc.total_amount) - flt(frm.doc.paid_amount));
 }
 
+// true while the body is exactly what the template gave
+function is_untouched(frm) {
+	const r = frm.__rendered;
+	return (
+		frm.doc.docstatus === 0 && !!r && r.docname === frm.doc.name && strip_html(frm.doc.body) === strip_html(r.body)
+	);
+}
+
+function confirm_template(frm) {
+	if (strip_html(frm.doc.body) && !is_untouched(frm)) {
+		frappe.confirm(__("Replace the subject and body with the template text?"), () => apply_template(frm));
+	} else {
+		apply_template(frm);
+	}
+}
+
 async function set_default_template(frm) {
-	if (!frm.doc.letter_type || !frm.doc.language || frm.doc.docstatus !== 0 || strip_html(frm.doc.body)) return;
+	if (!frm.doc.letter_type || !frm.doc.language || frm.doc.docstatus !== 0) return;
+	if (strip_html(frm.doc.body) && !is_untouched(frm)) return;
 	const r = await frappe.call({
-		method: "sijill.correspondence.doctype.outgoing_letter.outgoing_letter.get_default_template",
+		method: `${METHODS}.get_default_template`,
+		type: "GET",
 		args: { letter_type: frm.doc.letter_type, language: frm.doc.language },
 	});
 	if (r.message) frm.set_value("letter_template", r.message);
 }
 
 async function apply_template(frm) {
+	const docname = frm.doc.name;
+	const template = frm.doc.letter_template;
+	const body_before = frm.doc.body;
+	const last = frm.__rendered;
+	// a subject the template itself wrote is not the user's subject: give the template the one it started from
+	const own_subject =
+		last && last.docname === docname && last.subject && last.subject === frm.doc.subject
+			? last.own_subject
+			: frm.doc.subject;
 	const r = await frappe.call({
-		method: RENDER,
-		args: { template: frm.doc.letter_template, letter: frm.doc },
+		method: `${METHODS}.render_letter_template`,
+		args: { template, letter: { ...frm.doc, subject: own_subject } },
 	});
-	if (!r.message) return;
-	if (r.message.subject) frm.set_value("subject", r.message.subject);
-	frm.set_value("body", r.message.body);
+	// the user went on typing, or chose another letter or template, while the text was being filled
+	if (!r.message || frm.doc.name !== docname || frm.doc.letter_template !== template) return;
+	if (strip_html(frm.doc.body) !== strip_html(body_before)) return;
+	const { subject, body } = r.message;
+	frm.__rendered = { docname, own_subject, subject, body };
+	if (subject) await frm.set_value("subject", subject);
+	await frm.set_value("body", body);
+}
+
+async function update_delivery(frm, method, args) {
+	await frappe.call({ method: `${METHODS}.${method}`, args: { name: frm.doc.name, ...args }, freeze: true });
+	await frm.reload_doc();
+}
+
+function attach_signed_copy(frm) {
+	frappe.prompt(
+		{ fieldname: "file_url", fieldtype: "Attach", label: __("Signed / Stamped Copy"), reqd: 1 },
+		(values) => update_delivery(frm, "attach_signed_copy", values),
+		__("Attach Signed Copy"),
+		__("Save")
+	);
 }
 
 function mark_sent(frm) {
@@ -124,9 +198,8 @@ function mark_sent(frm) {
 		],
 		primary_action_label: __("Save"),
 		primary_action(values) {
-			frm.set_value(values);
-			frm.save("Update");
 			d.hide();
+			update_delivery(frm, "mark_sent", values);
 		},
 	});
 	d.show();

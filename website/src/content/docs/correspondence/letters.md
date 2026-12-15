@@ -12,7 +12,8 @@ The **Correspondence** page keeps the company's official letters: **Outgoing Let
 
 1. New **Outgoing Letter**: pick the company, the **Letter Type**, the language (Arabic or English) and the party.
 2. Optional: pick a **Template**. Its text is copied into **Subject** and **Body**, where you can edit it. The template
-   itself does not change. You can also write the letter from scratch.
+   itself does not change. Until you edit the body, it is filled again when you enter the party, project or amounts.
+   After that, press **Apply Template** to fill it again. You can also write the letter from scratch.
 3. Format the body with the toolbar: bold, alignment, lists, tables, font and line spacing.
 4. Financial letters (clearance, claims, guarantees) show **Total**, **Paid** and **Balance**. These are fields on the
    letter only. No accounting entry is made.
@@ -36,7 +37,9 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
 ## Printing, sending and verifying
 
 - The **Outgoing Letter** print format follows the letter's language and the company letter head.
-- **Send by email** from the letter: the letter is marked **Sent**.
+- **Send by email** from the letter: the letter is marked **Sent**. If it was already delivered another way, that
+  delivery record is kept.
+- **Mark as Sent**, **Attach Signed Copy** and **Archive** are open to Correspondence Users on approved letters.
 - Every approved letter prints a QR code. It opens the page `/letter_verify`, which shows only the letter number,
   date, recipient, issuer and whether the letter is valid or was cancelled. The QR carries a random code, not the
   letter number.
@@ -55,7 +58,7 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
 ## Templates and letter types
 
 **Letter Type** is a list you can extend. **Letter Template** holds Arabic and English text with placeholders such as
-`{{ party_name }}`; use **Preview** to see it with the letter head, and **Duplicate** to start a new one. Each type and
+`{{ party_name }}`. Only the listed placeholders work; any other code is refused. Use **Preview** to see it with the letter head, and **Duplicate** to start a new one. Each type and
 language can have one default template.
 
 ## Customer and supplier portal

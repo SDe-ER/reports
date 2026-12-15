@@ -11,7 +11,7 @@ sijill.letters.FONTS = ["Cairo", "Tajawal", "Amiri", "Arial", "Tahoma", "Times N
 sijill.letters.LINE_HEIGHTS = ["1", "1.15", "1.5", "2", "2.5"];
 
 sijill.letters.register_formats = function (Quill) {
-	if (sijill.letters._registered) return;
+	if (sijill.letters._registered) return false;
 	const Parchment = Quill.import("parchment");
 	const LineHeight = new Parchment.StyleAttributor("lineheight", "line-height", {
 		scope: Parchment.Scope.BLOCK,
@@ -22,6 +22,7 @@ sijill.letters.register_formats = function (Quill) {
 	Font.whitelist = null; // any family from the list below; stored as style="font-family: ..."
 	Quill.register(Font, true);
 	sijill.letters._registered = true;
+	return true;
 };
 
 sijill.letters.make_select = function (label, options, on_change) {
@@ -41,7 +42,9 @@ sijill.letters.setup_editor = function (frm, fieldname) {
 	const field = frm.fields_dict[fieldname];
 	if (!field || !field.quill || field.__sjl_tools) return;
 	const quill = field.quill;
-	sijill.letters.register_formats(quill.constructor);
+	// Frappe fills the editor before this runs. On the first letter after a page load the new formats were not known
+	// yet and were dropped, so load the body again.
+	if (sijill.letters.register_formats(quill.constructor)) field.set_formatted_input(frm.doc[fieldname]);
 	let last_range = null;
 	quill.on("selection-change", (range) => {
 		if (range) last_range = range;

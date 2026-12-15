@@ -19,7 +19,7 @@ frappe.ui.form.on("Letter Template", {
 });
 
 async function show_placeholders(frm) {
-	const r = await frappe.call({ method: `${TPL}.get_placeholders` });
+	const r = await frappe.call({ method: `${TPL}.get_placeholders`, type: "GET" });
 	const rows = Object.entries(r.message || {})
 		.map(
 			([key, label]) =>

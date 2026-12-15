@@ -474,6 +474,6 @@
  "states": [],
  "title_field": "subject",
  "track_changes": 1,
- "description": "A letter issued by the company. Submitting it issues the official number and locks the text.",
+ "description": "A letter issued by the company. It takes its official number when it is first saved; submitting it locks the text.",
  "default_print_format": "Outgoing Letter"
 }

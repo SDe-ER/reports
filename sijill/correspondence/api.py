@@ -55,7 +55,7 @@ def get_summary(limit: int = 10) -> dict:
 			),
 			"awaiting_reply": frappe.get_list(
 				"Incoming Letter",
-				filters={"status": "Received"},
+				filters={"status": "Received", "reply_required": 1},
 				fields=IN_FIELDS,
 				order_by="reply_due_date asc, received_on asc",
 				limit_page_length=limit,

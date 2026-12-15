@@ -16,12 +16,13 @@ def on_communication(doc, method=None):
 	):
 		return
 	letter = frappe.get_doc("Outgoing Letter", doc.reference_name)
-	if letter.docstatus != 1:
+	# a letter already delivered keeps its delivery record; a later email is only a copy
+	if letter.docstatus != 1 or letter.sent_via or letter.sent_on:
 		return
 	letter.db_set(
 		{
 			"sent_via": "Email",
-			"sent_on": letter.sent_on or now_datetime(),
+			"sent_on": now_datetime(),
 			"received_by": letter.received_by or (doc.recipients or "")[:140],
 		},
 		update_modified=False,

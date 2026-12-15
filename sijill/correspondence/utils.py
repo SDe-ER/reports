@@ -3,6 +3,9 @@
 
 """Shared helpers for the Correspondence module (Outgoing Letter, Incoming Letter, Letter Template)."""
 
+import html
+import re
+
 import frappe
 from frappe import _
 from frappe.utils import escape_html, flt, fmt_money, formatdate
@@ -83,9 +86,14 @@ def _date(value):
 	return formatdate(value) if value else ""
 
 
+def _money(value, currency):
+	"""A currency symbol may be stored as an HTML entity (SAR: "&#x20C1;"); the context holds plain text."""
+	return html.unescape(fmt_money(value, currency=currency))
+
+
 def get_template_context(letter: dict) -> dict:
-	"""Values a template may use, all as display text, HTML-escaped. Only the fields listed in PLACEHOLDERS are
-	exposed: a template never gets the document object or any other data."""
+	"""Values a template may use, all as plain display text (render_text escapes them for HTML). Only the fields
+	listed in PLACEHOLDERS are exposed: a template never gets the document object or any other data."""
 	letter = frappe._dict(letter or {})
 	currency = letter.currency or (
 		letter.company and frappe.get_cached_value("Company", letter.company, "default_currency")
@@ -106,15 +114,13 @@ def get_template_context(letter: dict) -> dict:
 		"their_reference": letter.their_reference,
 		"their_letter_date": _date(letter.their_letter_date),
 		"currency": currency,
-		"total_amount": fmt_money(total, currency=currency) if letter.total_amount is not None else "",
-		"paid_amount": fmt_money(paid, currency=currency) if letter.paid_amount is not None else "",
-		"balance_amount": fmt_money(total - paid, currency=currency)
-		if letter.total_amount is not None
-		else "",
+		"total_amount": _money(total, currency) if letter.total_amount is not None else "",
+		"paid_amount": _money(paid, currency) if letter.paid_amount is not None else "",
+		"balance_amount": _money(total - paid, currency) if letter.total_amount is not None else "",
 		"signatory_name": letter.signatory_name,
 		"signatory_designation": letter.signatory_designation,
 	}
-	return {key: escape_html(str(value)) if value not in (None, "") else "" for key, value in values.items()}
+	return {key: str(value) if value not in (None, "") else "" for key, value in values.items()}
 
 
 def sample_letter(**overrides) -> dict:
@@ -123,7 +129,23 @@ def sample_letter(**overrides) -> dict:
 	return letter
 
 
-def render_text(text: str | None, context: dict) -> str:
+# {{ name }}; the text editor may store the inner spaces as &nbsp;
+PLACEHOLDER_RE = re.compile(r"\{\{(?:\s|&nbsp;)*(\w+)(?:\s|&nbsp;)*\}\}")
+
+
+def render_text(text: str | None, context: dict, as_html: bool = True) -> str:
+	"""Replace the known placeholders and nothing else. The text is never run as a Jinja template: Frappe's Jinja
+	globals can read any record without a permission check, and this text comes from users."""
 	if not text:
 		return ""
-	return frappe.render_template(text, context)
+	if re.search(r"\{\{|\{%|\{#", PLACEHOLDER_RE.sub("", text)):
+		frappe.throw(_("Only placeholders such as {0} can be used in a template.").format("{{ party_name }}"))
+
+	def value(match):
+		key = match.group(1)
+		if key not in PLACEHOLDERS:
+			frappe.throw(_("Unknown placeholder: {0}").format(key))
+		shown = context.get(key) or ""
+		return escape_html(shown) if as_html else shown
+
+	return PLACEHOLDER_RE.sub(value, text)

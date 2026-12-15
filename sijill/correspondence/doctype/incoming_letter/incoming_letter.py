@@ -20,6 +20,8 @@ class IncomingLetter(Document):
 		self.set_status()
 
 	def before_update_after_submit(self):
+		# written by the Outgoing Letter that answers this one, so a form opened before that must not clear it
+		self.reply_letter = frappe.db.get_value(self.doctype, self.name, "reply_letter")
 		if not self.reply_required:
 			self.reply_due_date = None
 		self.set_status()
@@ -59,7 +61,7 @@ class IncomingLetter(Document):
 			self.status = status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def make_reply(source_name: str, target_doc=None):
 	"""A new Outgoing Letter that answers this letter: same party, company and project, subject "Re: ...",
 	their reference and date, and a link back."""

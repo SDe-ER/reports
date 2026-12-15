@@ -28,6 +28,7 @@ class OutgoingLetter(Document):
 		self.validate_reply_to()
 		self.set_reference_details()
 		self.set_amounts()
+		self.set_letter_head()
 		self.set_status()
 
 	def before_submit(self):
@@ -125,6 +126,14 @@ class OutgoingLetter(Document):
 				frappe.throw(_("{0} cannot be negative.").format(_(self.meta.get_label(field))))
 		self.balance_amount = flt(self.total_amount) - flt(self.paid_amount)
 
+	def set_letter_head(self):
+		"""The company's own letter head, also after the company of a draft is changed; a chosen one is kept."""
+		before = self.get_doc_before_save()
+		if before and before.company != self.company and self.letter_head == before.letter_head:
+			self.letter_head = None
+		if not self.letter_head and self.company:
+			self.letter_head = frappe.get_cached_value("Company", self.company, "default_letter_head")
+
 	def get_status(self):
 		if self.docstatus == 0:
 			return "Draft"
@@ -170,7 +179,7 @@ def _parse(letter):
 	return letter or {}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def render_letter_template(template: str, letter: str | dict | None = None) -> dict:
 	"""Render a Letter Template with the values of the letter being written. Returns the text only: the caller
 	copies it into the letter, where it can be edited. The template is never changed."""
@@ -179,10 +188,13 @@ def render_letter_template(template: str, letter: str | dict | None = None) -> d
 	if tpl.disabled:
 		frappe.throw(_("Letter Template {0} is disabled.").format(template))
 	context = get_template_context(_parse(letter))
-	return {"subject": render_text(tpl.subject, context), "body": render_text(tpl.body, context)}
+	return {
+		"subject": render_text(tpl.subject, context, as_html=False),
+		"body": render_text(tpl.body, context),
+	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET"])
 def get_default_template(letter_type: str, language: str) -> str | None:
 	frappe.has_permission("Letter Template", "read", throw=True)
 	return frappe.db.get_value(
@@ -190,6 +202,42 @@ def get_default_template(letter_type: str, language: str) -> str | None:
 		{"letter_type": letter_type, "language": language, "is_default": 1, "disabled": 0},
 		"name",
 	)
+
+
+def _update_delivery(name, values):
+	"""Save delivery fields of an approved letter. Frappe asks for the submit permission to update a submitted
+	document, but a Correspondence User, who delivers the letters, must not be able to submit. So the write
+	permission on this letter is checked here and only the given delivery fields are set."""
+	letter = frappe.get_doc("Outgoing Letter", name)
+	letter.check_permission("write")
+	if letter.docstatus != 1:
+		frappe.throw(_("Letter {0} is not approved.").format(name))
+	letter.update(values)
+	letter.flags.ignore_permissions = True
+	letter.save()
+
+
+@frappe.whitelist(methods=["POST"])
+def mark_sent(name: str, sent_via: str, sent_on: str | None = None, received_by: str | None = None):
+	if not sent_via:
+		frappe.throw(_("Select how the letter was sent."))
+	_update_delivery(
+		name, {"sent_via": sent_via, "sent_on": sent_on or now_datetime(), "received_by": received_by}
+	)
+
+
+@frappe.whitelist(methods=["POST"])
+def archive(name: str):
+	_update_delivery(name, {"archived": 1})
+
+
+@frappe.whitelist(methods=["POST"])
+def attach_signed_copy(name: str, file_url: str):
+	# the letter gives access to its attachment, so the caller must already be able to read the file
+	files = frappe.get_all("File", filters={"file_url": file_url}, pluck="name")
+	if not any(frappe.has_permission("File", "read", file) for file in files):
+		frappe.throw(_("You do not have access to this file."), frappe.PermissionError)
+	_update_delivery(name, {"signed_copy": file_url})
 
 
 def get_list_context(context=None):
