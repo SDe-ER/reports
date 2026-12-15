@@ -146,10 +146,14 @@ class OutgoingLetter(Document):
 	def set_letter_head(self):
 		"""The company's own letter head, also after the company of a draft is changed; a chosen one is kept."""
 		before = self.get_doc_before_save()
-		if before and before.company != self.company and self.letter_head == before.letter_head:
-			self.letter_head = None
-		if not self.letter_head and self.company:
-			self.letter_head = frappe.get_cached_value("Company", self.company, "default_letter_head")
+		if before:
+			automatic = before.company != self.company and self.letter_head == before.letter_head
+		else:
+			# Frappe fills a new letter with the site's default letter head, whatever its company
+			automatic = self.letter_head == frappe.defaults.get_user_default("letter_head")
+		if self.company and (automatic or not self.letter_head):
+			company_letter_head = frappe.get_cached_value("Company", self.company, "default_letter_head")
+			self.letter_head = company_letter_head or (None if before else self.letter_head)
 
 	def get_status(self):
 		if self.docstatus == 0:

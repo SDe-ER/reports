@@ -367,6 +367,7 @@ class TestCorrespondence(ERPNextTestSuite):
 		first = make_incoming()
 		first.cancel()
 		amended = frappe.copy_doc(first)
+		amended.docstatus = 0
 		amended.amended_from = first.name
 		amended.naming_series = "\"x<img src=x onerror='alert(1)'>\""
 		amended.insert()
