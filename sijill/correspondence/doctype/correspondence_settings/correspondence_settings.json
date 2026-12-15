@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "field_order": [
+  "section_portal",
+  "portal_enabled",
+  "show_invoices",
+  "sales_invoice_print_format",
+  "column_break_portal",
+  "code_valid_minutes",
+  "session_minutes",
+  "portal_help"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_portal",
+   "fieldtype": "Section Break",
+   "label": "Client Portal"
+  },
+  {
+   "fieldname": "portal_enabled",
+   "fieldtype": "Check",
+   "label": "Enable Client Portal",
+   "default": "0",
+   "description": "Customers and suppliers sign in with an email address on file and a one-time code sent to it, then see their own approved letters. Off until you turn it on."
+  },
+  {
+   "fieldname": "show_invoices",
+   "fieldtype": "Check",
+   "label": "Show Sales Invoices to Customers",
+   "default": "1",
+   "depends_on": "portal_enabled",
+   "description": "Submitted invoices of the signed-in customer only, with their PDF. Suppliers see letters only."
+  },
+  {
+   "fieldname": "sales_invoice_print_format",
+   "fieldtype": "Link",
+   "label": "Sales Invoice Print Format",
+   "options": "Print Format",
+   "depends_on": "eval:doc.portal_enabled && doc.show_invoices",
+   "mandatory_depends_on": "eval:doc.portal_enabled && doc.show_invoices",
+   "description": "The approved invoice print used for the PDF in the portal."
+  },
+  {
+   "fieldname": "column_break_portal",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "code_valid_minutes",
+   "fieldtype": "Int",
+   "label": "Code Valid For (Minutes)",
+   "default": "10",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "session_minutes",
+   "fieldtype": "Int",
+   "label": "Portal Session (Minutes)",
+   "default": "60",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "portal_help",
+   "fieldtype": "HTML",
+   "label": "Portal Link",
+   "options": "<p class=\"text-muted small\">/client_portal</p>"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-15 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Correspondence",
+ "name": "Correspondence Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Correspondence Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -32,6 +32,25 @@ class TestNavigation(unittest.TestCase):
 			self.assertIn(("Report", report), targets)
 		self.assertIn(("DocType", "KSA VAT Settings"), targets)
 		self.assertIn(("Workspace", "Sijill"), targets)
+		for doctype in (
+			"Outgoing Letter",
+			"Incoming Letter",
+			"Letter Template",
+			"Letter Type",
+			"Correspondence Settings",
+		):
+			self.assertIn(("DocType", doctype), targets)
+		self.assertIn(("Workspace", "Correspondence"), targets)
+
+	def test_correspondence_workspace_links_resolve(self):
+		workspace = frappe.get_doc("Workspace", "Correspondence")
+		self.assertEqual(workspace.module, "Correspondence")
+		for link in workspace.links:
+			if link.type == "Link":
+				self.assertTrue(frappe.db.exists(link.link_type, link.link_to), link.link_to)
+		for shortcut in workspace.shortcuts:
+			if shortcut.type in ("DocType", "Report", "Page"):
+				self.assertTrue(frappe.db.exists(shortcut.type, shortcut.link_to), shortcut.link_to)
 
 	def test_app_permission(self):
 		self.assertTrue(has_app_permission())

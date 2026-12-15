@@ -1,0 +1,23 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Letter Verification") }}{% endblock %}
+
+{% block page_content %}
+<div class="sjl-verify" style="max-width: 560px; margin: 40px auto; font-size: 15px;">
+	<h3 style="margin-bottom: 16px;">{{ _("Letter Verification") }}</h3>
+	{% if letter %}
+		{% if letter.valid %}
+		<p style="color: #2f9d58; font-weight: bold;">{{ _("This letter was issued by {0} and is valid.").format(letter.issuer|e) }}</p>
+		{% else %}
+		<p style="color: #e24c4c; font-weight: bold;">{{ _("This letter was issued by {0} and later cancelled.").format(letter.issuer|e) }}</p>
+		{% endif %}
+		<table class="table table-bordered" style="margin-top: 12px;">
+			<tr><th style="width: 40%;">{{ _("Letter No.") }}</th><td dir="ltr">{{ letter.letter_no|e }}</td></tr>
+			<tr><th>{{ _("Date") }}</th><td dir="ltr">{{ letter.letter_date|e }}</td></tr>
+			<tr><th>{{ _("To") }}</th><td>{{ letter.party_name|e }}</td></tr>
+		</table>
+	{% else %}
+		<p style="color: #e24c4c; font-weight: bold;">{{ _("No approved letter matches this code. Please check with the issuer.") }}</p>
+	{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+# Copyright (c) 2026, SDCE and contributors
+# For license information, please see license.txt
+
+"""Shared helpers for the Correspondence module (Outgoing Letter, Incoming Letter, Letter Template)."""
+
+import frappe
+from frappe import _
+from frappe.utils import escape_html, flt, fmt_money, formatdate
+
+PARTY_NAME_FIELD = {
+	"Customer": "customer_name",
+	"Supplier": "supplier_name",
+	"Employee": "employee_name",
+}
+
+# Placeholders a Letter Template may use, with the label shown in the help panel.
+PLACEHOLDERS = {
+	"party_name": "Party name (To / From)",
+	"attention": "Attention",
+	"letter_date": "Letter date",
+	"subject": "Subject",
+	"letter_type": "Letter type",
+	"company": "Company",
+	"project": "Project ID",
+	"project_name": "Project name",
+	"their_reference": "Their reference no.",
+	"their_letter_date": "Their letter date",
+	"currency": "Currency",
+	"total_amount": "Total amount",
+	"paid_amount": "Paid amount",
+	"balance_amount": "Balance",
+	"signatory_name": "Signatory name",
+	"signatory_designation": "Signatory designation",
+}
+
+SAMPLE = {
+	"party_name": "Example Contracting Co.",
+	"attention": "Projects Manager",
+	"subject": "Example subject",
+	"project": "PROJ-0001",
+	"project_name": "Example Project",
+	"their_reference": "EX/2026/015",
+	"currency": "SAR",
+	"total_amount": 100000,
+	"paid_amount": 75000,
+	"signatory_name": "Signatory Name",
+	"signatory_designation": "General Manager",
+}
+
+
+def set_company(doc):
+	if not doc.company:
+		doc.company = frappe.defaults.get_user_default("Company") or frappe.db.get_single_value(
+			"Global Defaults", "default_company"
+		)
+
+
+def validate_party(doc):
+	"""Party Type is optional (a name may be typed), but when given it must be a Customer, Supplier or Employee
+	that exists, and Party Name is taken from it when empty."""
+	if doc.letter_party and not doc.letter_party_type:
+		frappe.throw(_("Select a Party Type for the Party."))
+	if not doc.letter_party_type:
+		doc.letter_party = None
+		return
+	if doc.letter_party_type not in PARTY_NAME_FIELD:
+		frappe.throw(
+			_("Party Type must be one of: {0}").format(", ".join(_(d) for d in PARTY_NAME_FIELD)),
+			title=_("Invalid Party Type"),
+		)
+	if not doc.letter_party:
+		return
+	name = frappe.db.get_value(
+		doc.letter_party_type, doc.letter_party, PARTY_NAME_FIELD[doc.letter_party_type]
+	)
+	if name is None and not frappe.db.exists(doc.letter_party_type, doc.letter_party):
+		frappe.throw(_("{0} {1} does not exist.").format(_(doc.letter_party_type), doc.letter_party))
+	if not doc.party_name:
+		doc.party_name = name or doc.letter_party
+
+
+def _date(value):
+	return formatdate(value) if value else ""
+
+
+def get_template_context(letter: dict) -> dict:
+	"""Values a template may use, all as display text, HTML-escaped. Only the fields listed in PLACEHOLDERS are
+	exposed: a template never gets the document object or any other data."""
+	letter = frappe._dict(letter or {})
+	currency = letter.currency or (
+		letter.company and frappe.get_cached_value("Company", letter.company, "default_currency")
+	)
+	total, paid = flt(letter.total_amount), flt(letter.paid_amount)
+	project_name = letter.project_name
+	if letter.project and not project_name:
+		project_name = frappe.db.get_value("Project", letter.project, "project_name")
+	values = {
+		"party_name": letter.party_name,
+		"attention": letter.attention,
+		"letter_date": _date(letter.letter_date),
+		"subject": letter.subject,
+		"letter_type": _(letter.letter_type) if letter.letter_type else "",
+		"company": letter.company,
+		"project": letter.project,
+		"project_name": project_name,
+		"their_reference": letter.their_reference,
+		"their_letter_date": _date(letter.their_letter_date),
+		"currency": currency,
+		"total_amount": fmt_money(total, currency=currency) if letter.total_amount is not None else "",
+		"paid_amount": fmt_money(paid, currency=currency) if letter.paid_amount is not None else "",
+		"balance_amount": fmt_money(total - paid, currency=currency)
+		if letter.total_amount is not None
+		else "",
+		"signatory_name": letter.signatory_name,
+		"signatory_designation": letter.signatory_designation,
+	}
+	return {key: escape_html(str(value)) if value not in (None, "") else "" for key, value in values.items()}
+
+
+def sample_letter(**overrides) -> dict:
+	letter = dict(SAMPLE, letter_date=frappe.utils.nowdate(), their_letter_date=frappe.utils.nowdate())
+	letter.update({k: v for k, v in overrides.items() if v not in (None, "")})
+	return letter
+
+
+def render_text(text: str | None, context: dict) -> str:
+	if not text:
+		return ""
+	return frappe.render_template(text, context)

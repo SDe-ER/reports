@@ -296,3 +296,803 @@ msgstr "ضريبة المخرجات من فواتير المبيعات فقط، 
 
 msgid "From this date the return takes output VAT only from Sales Invoices and counts purchase VAT only from complete Purchase Invoices and Journal Entries. Before it the return works as before. Empty: the rules are off and the return works as in earlier versions."
 msgstr "من هذا التاريخ يأخذ الإقرار ضريبة المخرجات من فواتير المبيعات فقط، ويحتسب ضريبة المشتريات من فواتير المشتريات وقيود اليومية المكتملة فقط. قبله يعمل الإقرار كما كان. إذا ترك فارغاً تُعطَّل القواعد ويعمل الإقرار كما في الإصدارات السابقة."
+
+# Correspondence (Outgoing and Incoming Letters)
+msgid "Correspondence"
+msgstr "المراسلات"
+
+msgid "Outgoing Letter"
+msgstr "خطاب صادر"
+
+msgid "Incoming Letter"
+msgstr "خطاب وارد"
+
+msgid "Letter Template"
+msgstr "قالب خطاب"
+
+msgid "Letter Type"
+msgstr "نوع الخطاب"
+
+msgid "Letter Reference"
+msgstr "مرجع خطاب"
+
+msgid "Letters"
+msgstr "الخطابات"
+
+msgid "Templates and Types"
+msgstr "القوالب والأنواع"
+
+msgid "Acknowledgement"
+msgstr "خطاب إفادة بالاستلام"
+
+msgid "Apology Letter"
+msgstr "خطاب اعتذار"
+
+msgid "Bank Guarantee Release Request"
+msgstr "طلب الإفراج عن خطاب الضمان"
+
+msgid "Bank Letter"
+msgstr "خطاب للبنك"
+
+msgid "Clearance Certificate"
+msgstr "شهادة براءة ذمة"
+
+msgid "Completion Certificate Request"
+msgstr "طلب شهادة إنجاز"
+
+msgid "Delay Notice"
+msgstr "إشعار تأخير"
+
+msgid "Employee Warning"
+msgstr "إنذار موظف"
+
+msgid "Experience Certificate"
+msgstr "شهادة خبرة"
+
+msgid "Extension of Time Request"
+msgstr "طلب تمديد مدة"
+
+msgid "Financial Clearance"
+msgstr "مخالصة مالية"
+
+msgid "Handover Certificate"
+msgstr "محضر تسليم"
+
+msgid "Meeting Request"
+msgstr "طلب اجتماع"
+
+msgid "Payment Claim"
+msgstr "مطالبة مالية"
+
+msgid "Quotation Cover Letter"
+msgstr "خطاب تغطية عرض سعر"
+
+msgid "Reply to Letter"
+msgstr "رد على خطاب"
+
+msgid "Salary Certificate"
+msgstr "شهادة راتب"
+
+msgid "Suspension Notice"
+msgstr "إشعار إيقاف"
+
+msgid "Termination Notice"
+msgstr "إشعار إنهاء"
+
+msgid "To Whom It May Concern"
+msgstr "إلى من يهمه الأمر"
+
+msgid "Transmittal"
+msgstr "خطاب إحالة مستندات"
+
+msgid "Variation Order Request"
+msgstr "طلب أمر تغيير"
+
+msgid "Warning Notice"
+msgstr "إنذار"
+
+msgid "Click a placeholder to copy it, then paste it into the subject or body. It is replaced by the letter's value when the template is chosen."
+msgstr "اضغط على المتغير لنسخه ثم الصقه في الموضوع أو النص. يحل محله بيان الخطاب عند اختيار القالب."
+
+msgid "Dear {0},<br><br>Please find attached our letter No. {1}.<br><br>Regards"
+msgstr "السادة / {0}،<br><br>تجدون مرفقاً خطابنا رقم {1}.<br><br>وتقبلوا تحياتنا"
+
+msgid "Incoming Letter {0} belongs to another company."
+msgstr "الخطاب الوارد {0} يخص شركة أخرى."
+
+msgid "Incoming Letter {0} is cancelled or does not exist."
+msgstr "الخطاب الوارد {0} ملغى أو غير موجود."
+
+msgid "Invalid Template"
+msgstr "قالب غير صالح"
+
+msgid "Letter Template {0} is disabled."
+msgstr "قالب الخطاب {0} معطل."
+
+msgid "Letter Type {0} is disabled."
+msgstr "نوع الخطاب {0} معطل."
+
+msgid "Mark as Sent"
+msgstr "تسجيل كمرسل"
+
+msgid "Party Type must be one of: {0}"
+msgstr "نوع الطرف يجب أن يكون أحد: {0}"
+
+msgid "Please log in."
+msgstr "يرجى تسجيل الدخول."
+
+msgid "Replace the subject and body with the template text?"
+msgstr "هل تريد استبدال الموضوع والنص بنص القالب؟"
+
+msgid "Row {0}: a letter cannot refer to itself."
+msgstr "الصف {0}: لا يمكن أن يشير الخطاب إلى نفسه."
+
+msgid "Row {0}: a reference must be an Outgoing or Incoming Letter."
+msgstr "الصف {0}: المرجع يجب أن يكون خطاباً صادراً أو وارداً."
+
+msgid "Row {0}: {1} belongs to another company."
+msgstr "الصف {0}: {1} يخص شركة أخرى."
+
+msgid "Row {0}: {1} {2} is cancelled or does not exist."
+msgstr "الصف {0}: {1} {2} ملغى أو غير موجود."
+
+msgid "Select a Party Type for the Party."
+msgstr "اختر نوع الطرف أولاً."
+
+msgid "Send by Email"
+msgstr "إرسال بالبريد الإلكتروني"
+
+msgid "{0} cannot be negative."
+msgstr "{0} لا يمكن أن يكون سالباً."
+
+msgid "{0} cannot be rendered: {1}"
+msgstr "تعذر عرض {0}: {1}"
+
+msgid "{0} {1} does not exist."
+msgstr "{0} {1} غير موجود."
+
+msgid "Sent Via"
+msgstr "طريقة الإرسال"
+
+msgid "Has Amounts"
+msgstr "يحتوي على مبالغ"
+
+msgid "Their Letter Date"
+msgstr "تاريخ خطابهم"
+
+msgid "Their Reference"
+msgstr "رقم خطابهم"
+
+msgid "Their Reference No."
+msgstr "رقم خطابهم"
+
+msgid "Our Reply"
+msgstr "ردنا"
+
+msgid "Scanned Letter"
+msgstr "صورة الخطاب"
+
+msgid "Signatory"
+msgstr "الموقّع"
+
+msgid "Signatory Name"
+msgstr "اسم الموقّع"
+
+msgid "Signatory Designation"
+msgstr "صفة الموقّع"
+
+msgid "Signed / Stamped Copy"
+msgstr "نسخة موقعة ومختومة"
+
+msgid "Delivery and Archive"
+msgstr "التسليم والأرشفة"
+
+msgid "By Hand"
+msgstr "تسليم باليد"
+
+msgid "Courier"
+msgstr "شركة شحن"
+
+msgid "Placeholders"
+msgstr "المتغيرات"
+
+msgid "Attention"
+msgstr "عناية"
+
+msgid "Choosing a template copies its text into Subject and Body, where you can edit it. The template does not change."
+msgstr "اختيار القالب ينسخ نصه إلى الموضوع والنص لتعديله، ولا يتغير القالب نفسه."
+
+msgid "Chosen automatically on a new letter of this type and language. One default per type and language."
+msgstr "يُختار تلقائياً في الخطاب الجديد من هذا النوع واللغة. قالب افتراضي واحد لكل نوع ولغة."
+
+msgid "Customer, Supplier or Employee. Leave empty to type the name yourself."
+msgstr "عميل أو مورد أو موظف. اتركه فارغاً لكتابة الاسم بنفسك."
+
+msgid "Document fields only. No accounting entry is made."
+msgstr "بيانات في المستند فقط، ولا يُنشأ أي قيد محاسبي."
+
+msgid "Earlier letters, ours or theirs, that this letter refers to. Printed as Ref: lines."
+msgstr "خطابات سابقة منا أو منهم يشير إليها هذا الخطاب، وتُطبع كسطور مرجع."
+
+msgid "Filled from the party; may be typed when there is no party."
+msgstr "يُملأ من الطرف، ويمكن كتابته عند عدم وجود طرف."
+
+msgid "Placeholders such as {{ party_name }} may be used here too."
+msgstr "يمكن استخدام المتغيرات مثل {{ party_name }} هنا أيضاً."
+
+msgid "Set when an Outgoing Letter that answers this letter is issued."
+msgstr "يُعبأ عند إصدار خطاب صادر رداً على هذا الخطاب."
+
+msgid "Show Total, Paid and Balance on letters of this type (clearances, claims). Document fields only: no accounting entry is made."
+msgstr "إظهار الإجمالي والمدفوع والرصيد في خطابات هذا النوع (المخالصات والمطالبات). بيانات في المستند فقط ولا يُنشأ قيد محاسبي."
+
+msgid "The incoming letter this letter answers."
+msgstr "الخطاب الوارد الذي يرد عليه هذا الخطاب."
+
+msgid "Tick when no reply is needed or the matter is settled."
+msgstr "علّم عليه إذا لم يكن الرد مطلوباً أو انتهى الموضوع."
+
+msgid "Notice"
+msgstr "إشعار"
+
+msgid "Technical"
+msgstr "فني"
+
+msgid "Financial"
+msgstr "مالي"
+
+msgctxt "Outgoing Letter"
+msgid "Company"
+msgstr "الشركة"
+
+msgctxt "Outgoing Letter"
+msgid "Arabic"
+msgstr "عربي"
+
+msgctxt "Outgoing Letter"
+msgid "English"
+msgstr "إنجليزي"
+
+msgctxt "Outgoing Letter"
+msgid "Draft"
+msgstr "مسودة"
+
+msgctxt "Outgoing Letter"
+msgid "Issued"
+msgstr "صادر"
+
+msgctxt "Outgoing Letter"
+msgid "Sent"
+msgstr "مرسل"
+
+msgctxt "Outgoing Letter"
+msgid "Archived"
+msgstr "مؤرشف"
+
+msgctxt "Outgoing Letter"
+msgid "Cancelled"
+msgstr "ملغى"
+
+msgctxt "Outgoing Letter"
+msgid "Archive"
+msgstr "أرشفة"
+
+msgctxt "Outgoing Letter"
+msgid "Balance"
+msgstr "الرصيد المتبقي"
+
+msgctxt "Outgoing Letter"
+msgid "Total Amount"
+msgstr "إجمالي المبلغ"
+
+msgctxt "Outgoing Letter"
+msgid "Paid Amount"
+msgstr "المبلغ المدفوع"
+
+msgctxt "Outgoing Letter"
+msgid "Letter Head"
+msgstr "ترويسة الخطاب"
+
+msgctxt "Outgoing Letter"
+msgid "Template"
+msgstr "القالب"
+
+msgctxt "Outgoing Letter"
+msgid "To"
+msgstr "إلى"
+
+msgctxt "Outgoing Letter"
+msgid "CC"
+msgstr "نسخة إلى"
+
+msgctxt "Outgoing Letter"
+msgid "In Reply To"
+msgstr "ردًا على الخطاب الوارد"
+
+msgctxt "Outgoing Letter"
+msgid "Letter"
+msgstr "الخطاب"
+
+msgctxt "Outgoing Letter"
+msgid "Subject"
+msgstr "الموضوع"
+
+msgctxt "Outgoing Letter"
+msgid "Sent On"
+msgstr "تاريخ الإرسال"
+
+msgctxt "Outgoing Letter"
+msgid "Received By"
+msgstr "استلمه"
+
+msgctxt "Outgoing Letter"
+msgid "Signature"
+msgstr "التوقيع"
+
+msgctxt "Outgoing Letter"
+msgid "Recipient"
+msgstr "المرسل إليه"
+
+msgctxt "Outgoing Letter"
+msgid "Date"
+msgstr "التاريخ"
+
+msgctxt "Outgoing Letter"
+msgid "Project"
+msgstr "المشروع"
+
+msgctxt "Outgoing Letter"
+msgid "Series"
+msgstr "سلسلة الترقيم"
+
+msgctxt "Incoming Letter"
+msgid "Company"
+msgstr "الشركة"
+
+msgctxt "Incoming Letter"
+msgid "Draft"
+msgstr "مسودة"
+
+msgctxt "Incoming Letter"
+msgid "Received"
+msgstr "مستلم"
+
+msgctxt "Incoming Letter"
+msgid "Replied"
+msgstr "تم الرد"
+
+msgctxt "Incoming Letter"
+msgid "Closed"
+msgstr "مغلق"
+
+msgctxt "Incoming Letter"
+msgid "Cancelled"
+msgstr "ملغى"
+
+msgctxt "Incoming Letter"
+msgid "Close"
+msgstr "إغلاق"
+
+msgctxt "Incoming Letter"
+msgid "From"
+msgstr "من"
+
+msgctxt "Incoming Letter"
+msgid "Sender"
+msgstr "المرسل"
+
+msgctxt "Incoming Letter"
+msgid "Received On"
+msgstr "تاريخ الاستلام"
+
+msgctxt "Incoming Letter"
+msgid "Letter"
+msgstr "الخطاب"
+
+msgctxt "Incoming Letter"
+msgid "Subject"
+msgstr "الموضوع"
+
+msgctxt "Incoming Letter"
+msgid "Summary"
+msgstr "ملخص"
+
+msgctxt "Incoming Letter"
+msgid "Replies"
+msgstr "الردود"
+
+msgctxt "Incoming Letter"
+msgid "Project"
+msgstr "المشروع"
+
+msgctxt "Incoming Letter"
+msgid "Series"
+msgstr "سلسلة الترقيم"
+
+msgctxt "Letter Template"
+msgid "Arabic"
+msgstr "عربي"
+
+msgctxt "Letter Template"
+msgid "English"
+msgstr "إنجليزي"
+
+msgctxt "Letter Template"
+msgid "Duplicate"
+msgstr "نسخ القالب"
+
+msgctxt "Letter Template"
+msgid "Text"
+msgstr "النص"
+
+msgctxt "Letter Template"
+msgid "Subject"
+msgstr "الموضوع"
+
+msgctxt "Letter Template"
+msgid "Default"
+msgstr "افتراضي"
+
+msgctxt "Letter Type"
+msgid "Letter"
+msgstr "خطاب"
+
+msgctxt "Letter Type"
+msgid "Financial"
+msgstr "مالي"
+
+msgctxt "Letter Type"
+msgid "Notice"
+msgstr "إشعار"
+
+msgctxt "Letter Type"
+msgid "Technical"
+msgstr "فني"
+
+msgctxt "Letter Type"
+msgid "Bank"
+msgstr "بنك"
+
+msgctxt "Letter Type"
+msgid "Contract"
+msgstr "عقد"
+
+msgctxt "Letter Type"
+msgid "General"
+msgstr "عام"
+
+msgctxt "Letter Type"
+msgid "HR"
+msgstr "موارد بشرية"
+
+msgctxt "Letter Type"
+msgid "Category"
+msgstr "التصنيف"
+
+msgctxt "Letter Reference"
+msgid "Letter"
+msgstr "الخطاب"
+
+msgctxt "Letter Reference"
+msgid "Number"
+msgstr "الرقم"
+
+msgctxt "Letter Reference"
+msgid "Subject"
+msgstr "الموضوع"
+
+msgctxt "Letter Reference"
+msgid "Date"
+msgstr "التاريخ"
+
+msgctxt "Letter Reference"
+msgid "Note"
+msgstr "ملاحظة"
+
+msgctxt "Letter Template"
+msgid "Template Name"
+msgstr "اسم القالب"
+
+msgctxt "Letter Template"
+msgid "Body"
+msgstr "نص الخطاب"
+
+msgctxt "Outgoing Letter"
+msgid "Body"
+msgstr "نص الخطاب"
+
+# Correspondence: approval, verification, reminders and client portal
+msgid "Correspondence Settings"
+msgstr "إعدادات المراسلات"
+
+msgid "Client Portal"
+msgstr "بوابة العملاء"
+
+msgid "Letter No."
+msgstr "رقم الخطاب"
+
+msgid "Letter Verification"
+msgstr "التحقق من الخطاب"
+
+msgid "Awaiting Approval"
+msgstr "بانتظار الاعتماد"
+
+msgid "Send for Approval"
+msgstr "إرسال للاعتماد"
+
+msgid "Reply Overdue"
+msgstr "تأخر الرد"
+
+msgid "Choose a Print Format for Sales Invoice."
+msgstr "اختر تنسيق طباعة خاص بفاتورة المبيعات."
+
+msgid "If this email address is on file, a sign-in code has been sent to it."
+msgstr "إذا كان هذا البريد مسجلاً لدينا فقد أُرسل إليه رمز الدخول."
+
+msgid "Letter {0} is registered and keeps its number. Cancel it instead of deleting it."
+msgstr "الخطاب {0} مسجل ويحتفظ برقمه. يمكن إلغاؤه ولا يمكن حذفه."
+
+msgid "Letter {0} was approved and keeps its number. Cancel it instead of deleting it."
+msgstr "الخطاب {0} معتمد ويحتفظ برقمه. يمكن إلغاؤه ولا يمكن حذفه."
+
+msgid "No approved letter matches this code. Please check with the issuer."
+msgstr "لا يوجد خطاب معتمد مطابق لهذا الرمز. يرجى التواصل مع الجهة المصدرة."
+
+msgid "Please sign in again."
+msgstr "يرجى تسجيل الدخول مرة أخرى."
+
+msgid "Reply due on {2}: {0} from {1}"
+msgstr "موعد الرد {2}: {0} من {1}"
+
+msgid "Reply overdue: {0} from {1} was due on {2}"
+msgstr "تأخر الرد: {0} من {1} كان موعده {2}"
+
+msgid "The client portal is not available."
+msgstr "بوابة العملاء غير متاحة."
+
+msgid "The code is not correct or has expired. Ask for a new code."
+msgstr "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً."
+
+msgid "This letter was issued by {0} and is valid."
+msgstr "هذا الخطاب صادر من {0} وهو ساري."
+
+msgid "This letter was issued by {0} and later cancelled."
+msgstr "هذا الخطاب صادر من {0} وتم إلغاؤه لاحقاً."
+
+msgid "Your sign-in code for the client portal is <b>{0}</b>. It is valid for {1} minutes. If you did not ask for it, you can ignore this email."
+msgstr "رمز الدخول إلى بوابة العملاء هو <b>{0}</b>، وصالح لمدة {1} دقيقة. إذا لم تطلبه يمكنك تجاهل هذه الرسالة."
+
+msgid "Your sign-in code: {0}"
+msgstr "رمز الدخول: {0}"
+
+msgctxt "Client Portal"
+msgid "The client portal is not available."
+msgstr "بوابة العملاء غير متاحة."
+
+msgctxt "Client Portal"
+msgid "Email address registered with us"
+msgstr "البريد الإلكتروني المسجل لدينا"
+
+msgctxt "Client Portal"
+msgid "Send sign-in code"
+msgstr "إرسال رمز الدخول"
+
+msgctxt "Client Portal"
+msgid "Sign-in code sent to your email"
+msgstr "رمز الدخول المرسل إلى بريدك"
+
+msgctxt "Client Portal"
+msgid "Sign in"
+msgstr "دخول"
+
+msgctxt "Client Portal"
+msgid "Back"
+msgstr "رجوع"
+
+msgctxt "Client Portal"
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+msgctxt "Client Portal"
+msgid "Invoices"
+msgstr "الفواتير"
+
+msgctxt "Client Portal"
+msgid "Letters"
+msgstr "الخطابات"
+
+msgctxt "Client Portal"
+msgid "Invoice No."
+msgstr "رقم الفاتورة"
+
+msgctxt "Client Portal"
+msgid "Date"
+msgstr "التاريخ"
+
+msgctxt "Client Portal"
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+msgctxt "Client Portal"
+msgid "Total incl. VAT"
+msgstr "الإجمالي شامل الضريبة"
+
+msgctxt "Client Portal"
+msgid "Paid"
+msgstr "مدفوعة"
+
+msgctxt "Client Portal"
+msgid "Outstanding"
+msgstr "المتبقي"
+
+msgctxt "Client Portal"
+msgid "Status"
+msgstr "الحالة"
+
+msgctxt "Client Portal"
+msgid "PDF"
+msgstr "PDF"
+
+msgctxt "Client Portal"
+msgid "Download"
+msgstr "تحميل"
+
+msgctxt "Client Portal"
+msgid "Letter No."
+msgstr "رقم الخطاب"
+
+msgctxt "Client Portal"
+msgid "Type"
+msgstr "النوع"
+
+msgctxt "Client Portal"
+msgid "Subject"
+msgstr "الموضوع"
+
+msgctxt "Client Portal"
+msgid "Direction"
+msgstr "الاتجاه"
+
+msgctxt "Client Portal"
+msgid "Total invoiced"
+msgstr "إجمالي الفواتير"
+
+msgctxt "Client Portal"
+msgid "Total paid"
+msgstr "إجمالي المدفوع"
+
+msgctxt "Client Portal"
+msgid "Balance due"
+msgstr "الرصيد المستحق"
+
+msgctxt "Client Portal"
+msgid "No invoices have been sent to you yet."
+msgstr "لم تُرسل إليكم فواتير بعد."
+
+msgctxt "Client Portal"
+msgid "No letters yet."
+msgstr "لا توجد خطابات بعد."
+
+msgctxt "Client Portal"
+msgid "Something went wrong. Please try again."
+msgstr "حدث خطأ. يرجى المحاولة مرة أخرى."
+
+msgctxt "Client Portal"
+msgid "Partly Paid"
+msgstr "مدفوعة جزئياً"
+
+msgctxt "Client Portal"
+msgid "Due"
+msgstr "مستحقة"
+
+msgctxt "Client Portal"
+msgid "Overdue"
+msgstr "متأخرة"
+
+msgctxt "Client Portal"
+msgid "Credit Note"
+msgstr "إشعار دائن"
+
+msgctxt "Client Portal"
+msgid "From us"
+msgstr "منا"
+
+msgctxt "Client Portal"
+msgid "From you"
+msgstr "منكم"
+
+msgctxt "Client Portal"
+msgid "Client Portal"
+msgstr "بوابة العملاء"
+
+msgctxt "Correspondence Settings"
+msgid "Client Portal"
+msgstr "بوابة العملاء"
+
+msgctxt "Correspondence Settings"
+msgid "Enable Client Portal"
+msgstr "تفعيل بوابة العملاء"
+
+msgctxt "Correspondence Settings"
+msgid "Show Sales Invoices to Customers"
+msgstr "إظهار فواتير المبيعات للعملاء"
+
+msgctxt "Correspondence Settings"
+msgid "Sales Invoice Print Format"
+msgstr "تنسيق طباعة فاتورة المبيعات"
+
+msgctxt "Correspondence Settings"
+msgid "Code Valid For (Minutes)"
+msgstr "صلاحية الرمز (دقائق)"
+
+msgctxt "Correspondence Settings"
+msgid "Portal Session (Minutes)"
+msgstr "مدة الجلسة (دقائق)"
+
+msgctxt "Correspondence Settings"
+msgid "Portal Link"
+msgstr "رابط البوابة"
+
+msgctxt "Correspondence Settings"
+msgid "Customers and suppliers sign in with an email address on file and a one-time code sent to it, then see their own approved letters. Off until you turn it on."
+msgstr "يدخل العملاء والموردون ببريد مسجل لدينا ورمز لمرة واحدة يُرسل إليه، ثم يرون خطاباتهم المعتمدة فقط. معطلة حتى تفعّلها."
+
+msgctxt "Correspondence Settings"
+msgid "Submitted invoices of the signed-in customer only, with their PDF. Suppliers see letters only."
+msgstr "فواتير العميل المعتمدة التي أُرسلت إليه فقط مع ملف PDF. الموردون يرون الخطابات فقط."
+
+msgctxt "Correspondence Settings"
+msgid "The approved invoice print used for the PDF in the portal."
+msgstr "تنسيق طباعة الفاتورة المعتمد المستخدم في البوابة."
+
+msgctxt "Outgoing Letter"
+msgid "Letter No."
+msgstr "رقم الخطاب"
+
+msgctxt "Outgoing Letter"
+msgid "Official Number Series"
+msgstr "سلسلة الرقم الرسمي"
+
+msgctxt "Outgoing Letter"
+msgid "Contract"
+msgstr "العقد"
+
+msgctxt "Outgoing Letter"
+msgid "Given from the official series when the letter is approved."
+msgstr "يُعطى من السلسلة الرسمية عند اعتماد الخطاب."
+
+msgctxt "Outgoing Letter"
+msgid "The official letter number is taken from this series only when the letter is approved, so drafts never use a number."
+msgstr "يُؤخذ الرقم الرسمي من هذه السلسلة عند الاعتماد فقط، فلا تستهلك المسودات أي رقم."
+
+msgctxt "Outgoing Letter"
+msgid "Verification Token"
+msgstr "رمز التحقق"
+
+msgctxt "Outgoing Letter"
+msgid "Workflow State"
+msgstr "مرحلة الاعتماد"
+
+msgctxt "Incoming Letter"
+msgid "Contract"
+msgstr "العقد"
+
+msgctxt "Incoming Letter"
+msgid "Reply Required"
+msgstr "مطلوب رد"
+
+msgctxt "Incoming Letter"
+msgid "Reply Required By"
+msgstr "آخر موعد للرد"
+
+msgctxt "Incoming Letter"
+msgid "Reminder Stage"
+msgstr "مرحلة التذكير"
+
+msgctxt "Incoming Letter"
+msgid "A reminder goes to the letter's owner and the Correspondence Managers two days before this date and again when it passes without a reply."
+msgstr "يصل تذكير لمسجل الخطاب ولمديري المراسلات قبل الموعد بيومين ومرة أخرى إذا فات الموعد بدون رد."
+
+msgctxt "Letter Reference"
+msgid "Letter No."
+msgstr "رقم الخطاب"

@@ -5,7 +5,7 @@ authors = [
 ]
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
-description = "Financial and operational reports for ERPNext"
+description = "Financial and operational reports and official correspondence for ERPNext"
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]

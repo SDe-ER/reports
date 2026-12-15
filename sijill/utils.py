@@ -3,7 +3,14 @@
 
 import frappe
 
-APP_ROLES = ("Accounts User", "Accounts Manager", "Auditor", "System Manager")
+APP_ROLES = (
+	"Accounts User",
+	"Accounts Manager",
+	"Auditor",
+	"System Manager",
+	"Correspondence Manager",
+	"Correspondence User",
+)
 
 
 def has_app_permission():

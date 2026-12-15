@@ -6,6 +6,40 @@ All notable changes to Sijill are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Added
+- Correspondence module: Outgoing Letter and Incoming Letter (submittable), with the master Letter Type (25 letter
+  types for contracting, extendable), Letter Template (Arabic and English, placeholders, preview with the letter head,
+  one default per type and language, Duplicate) and Correspondence Settings. Two roles: Correspondence User and
+  Correspondence Manager.
+- Approval workflow "Outgoing Letter Approval": Draft, Awaiting Approval, Rejected, Approved, Cancelled. The official
+  number (Letter No., from the Official Number Series) is given only on approval, in the same transaction, so drafts
+  and rejected letters never use one and the series has no gaps. A letter written without a template is numbered the
+  same way. Approved and cancelled letters cannot be deleted, only cancelled, and keep their number.
+- Templates are optional. Choosing one copies its text into the letter, where it stays editable; the template never
+  changes. Placeholder values are HTML-escaped.
+- Reply to an Incoming Letter: a new Outgoing Letter with "Re:", the sender's reference and a link back. The
+  Incoming Letter shows Replied and its reply. References print as "Ref:" lines with the letter number.
+- Amounts on financial letters (clearance, claims): total, paid and balance as document fields only. No GL entry.
+- Print format "Outgoing Letter" in the approved SDCE print design (the same CSS as the CARD app's print formats),
+  Arabic or English by the letter's language, with a QR code on approved letters.
+- QR verification: a random token (not the letter number) opens the public page `/letter_verify`, which shows only
+  the number, date, recipient, issuer and whether the letter is valid or was cancelled.
+- Incoming Letter: "Reply Required" with a due date. A daily job sends in-app reminders to the owner and the
+  Correspondence Managers two days before the date and once when it passes without a reply.
+- Links to Project and Contract on both letters, with the letters shown on the Project, Contract, Customer and
+  Supplier dashboards.
+- Send by email from the letter (standard email composer); the letter is marked Sent.
+- Word-like editor toolbar on letters and templates: font and line spacing added to the standard editor.
+- Client portal `/client_portal` (off by default, Correspondence Settings): a customer or supplier signs in with an
+  email address on file and a one-time code. It shows their approved letters and, for customers, only the Sales
+  Invoices that were emailed to them from the system (a sent Email Communication linked to the invoice), with paid
+  and outstanding amounts, a status per invoice and totals computed on the same invoices. Read-only, rate limited,
+  codes and sessions stored only as hashes.
+- Read-only API `sijill.correspondence.api.get_summary` for a Correspondence home page.
+- Arabic translations for all new labels.
+
 ## [0.1.6] - 2026-12-02
 
 ### Fixed
