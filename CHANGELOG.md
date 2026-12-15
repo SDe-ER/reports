@@ -22,7 +22,7 @@ All notable changes to Sijill are recorded here. The format follows
   changes. Placeholder values are HTML-escaped.
 - Reply to an Incoming Letter: a new Outgoing Letter with "Re:", the sender's reference and a link back. The
   Incoming Letter shows Replied and its reply. References print as "Ref:" lines with the letter number.
-- Amounts on financial letters (clearance, claims): total, paid and balance as document fields only. No GL entry.
+- Amounts on financial letters (clearance, claims): total, paid and balance as document fields only. No GL entry. They are in the company's currency.
 - Print format "Outgoing Letter" in the approved SDCE print design (the same CSS as the CARD app's print formats),
   Arabic or English by the letter's language, with a QR code on approved letters.
 - QR verification: a random token (not the letter number) opens the public page `/letter_verify`, which shows only

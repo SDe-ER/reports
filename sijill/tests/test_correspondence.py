@@ -71,7 +71,7 @@ def make_incoming(submit=True, **values):
 
 
 def approve(letter):
-	return frappe.get_doc("Outgoing Letter", apply_workflow(letter.name, "Approve").name)
+	return frappe.get_doc("Outgoing Letter", apply_workflow(letter.as_dict(), "Approve").name)
 
 
 def serial(letter_no):
@@ -108,8 +108,8 @@ class TestCorrespondence(ERPNextTestSuite):
 		self.assertEqual(serial(first.letter_no), serial(second.letter_no) + 1)
 
 		# a rejected letter never takes a number
-		apply_workflow(rejected.name, "Send for Approval")
-		rejected = frappe.get_doc("Outgoing Letter", apply_workflow(rejected.name, "Reject").name)
+		apply_workflow(rejected.as_dict(), "Send for Approval")
+		rejected = frappe.get_doc("Outgoing Letter", apply_workflow(rejected.as_dict(), "Reject").name)
 		self.assertEqual(rejected.workflow_state, "Rejected")
 		self.assertFalse(rejected.letter_no)
 
@@ -133,8 +133,8 @@ class TestCorrespondence(ERPNextTestSuite):
 		make_user(USER, "Correspondence User")
 		letter = make_letter()
 		with self.set_user(USER):
-			self.assertRaises(WorkflowTransitionError, apply_workflow, letter.name, "Approve")
-			apply_workflow(letter.name, "Send for Approval")
+			self.assertRaises(WorkflowTransitionError, apply_workflow, letter.as_dict(), "Approve")
+			apply_workflow(letter.as_dict(), "Send for Approval")
 		self.assertEqual(frappe.db.get_value("Outgoing Letter", letter.name, "docstatus"), 0)
 
 	def test_approved_letter_is_never_deleted(self):
@@ -145,7 +145,7 @@ class TestCorrespondence(ERPNextTestSuite):
 			"Outgoing Letter",
 			letter.name,
 		)
-		letter = frappe.get_doc("Outgoing Letter", apply_workflow(letter.name, "Cancel").name)
+		letter = frappe.get_doc("Outgoing Letter", apply_workflow(letter.as_dict(), "Cancel").name)
 		self.assertEqual(letter.status, "Cancelled")
 		self.assertRaises(frappe.PermissionError, frappe.delete_doc, "Outgoing Letter", letter.name)
 		self.assertTrue(frappe.db.exists("Outgoing Letter", letter.name))
@@ -195,7 +195,7 @@ class TestCorrespondence(ERPNextTestSuite):
 		self.assertTrue(found["valid"])
 		self.assertEqual(set(found), {"letter_no", "letter_date", "party_name", "issuer", "valid"})
 
-		apply_workflow(letter.name, "Cancel")
+		apply_workflow(letter.as_dict(), "Cancel")
 		self.assertFalse(verify.get_verified_letter(letter.verification_token)["valid"])
 		self.assertIsNone(verify.get_verified_letter("0" * 32))
 		self.assertIsNone(verify.get_verified_letter(letter.name))
@@ -217,7 +217,7 @@ class TestCorrespondence(ERPNextTestSuite):
 		self.assertEqual(incoming.status, "Replied")
 		self.assertEqual(incoming.reply_letter, reply.name)
 
-		apply_workflow(reply.name, "Cancel")
+		apply_workflow(reply.as_dict(), "Cancel")
 		incoming.reload()
 		self.assertEqual(incoming.status, "Received")
 		self.assertFalse(incoming.reply_letter)
