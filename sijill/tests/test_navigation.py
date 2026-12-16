@@ -27,6 +27,15 @@ class TestNavigation(unittest.TestCase):
 			if block["type"] == "shortcut":
 				self.assertIn(block["data"]["shortcut_name"], names)
 
+	def test_home_page_has_letter_shortcuts(self):
+		workspace = frappe.get_doc("Workspace", "Sijill")
+		shortcuts = {(s.type, s.link_to) for s in workspace.shortcuts}
+		for doctype in ("Outgoing Letter", "Incoming Letter", "Letter Template"):
+			self.assertIn(("DocType", doctype), shortcuts)
+		cards = {block["data"].get("card_name") for block in json.loads(workspace.content) if block["type"] == "card"}
+		self.assertIn("Correspondence", cards)
+		self.assertIn("Correspondence", {link.label for link in workspace.links if link.type == "Card Break"})
+
 	def test_sidebar_lists_every_report_and_the_settings(self):
 		sidebar = frappe.get_doc("Sidebar", "Sijill")
 		targets = {(item.link_type, item.link_to) for item in sidebar.items if item.type == "Link"}

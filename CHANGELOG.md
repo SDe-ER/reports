@@ -6,6 +6,13 @@ All notable changes to Sijill are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-16
+
+### Fixed
+- The Sijill home page shows the letters too: a Correspondence row of shortcuts (Outgoing Letter, Incoming Letter,
+  Letter Template) and a Correspondence card with the letter lists, beside Saudi VAT. The workspace file's `modified`
+  moves forward so sites that already have Sijill pick it up on migrate.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added
