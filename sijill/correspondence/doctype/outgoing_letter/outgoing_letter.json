@@ -1,0 +1,479 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-12-15 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "letter_date",
+  "language",
+  "column_break_head",
+  "letter_type",
+  "letter_template",
+  "has_amounts",
+  "status",
+  "amended_from",
+  "workflow_state",
+  "verification_token",
+  "section_party",
+  "letter_party_type",
+  "letter_party",
+  "party_name",
+  "column_break_party",
+  "attention",
+  "cc",
+  "project",
+  "contract",
+  "section_letter",
+  "in_reply_to",
+  "column_break_reply",
+  "their_reference",
+  "their_letter_date",
+  "references",
+  "section_body",
+  "subject",
+  "body",
+  "section_amounts",
+  "currency",
+  "total_amount",
+  "column_break_amounts",
+  "paid_amount",
+  "balance_amount",
+  "section_signature",
+  "signatory",
+  "signatory_name",
+  "column_break_signature",
+  "signatory_designation",
+  "letter_head",
+  "section_delivery",
+  "sent_via",
+  "sent_on",
+  "received_by",
+  "column_break_delivery",
+  "signed_copy",
+  "archived"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "OUT-.YYYY.-.####",
+   "default": "OUT-.YYYY.-.####",
+   "reqd": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "set_only_once": 1,
+   "description": "The official letter number is given from this series when the letter is saved, like a voucher book."
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "remember_last_selected_value": 1,
+   "in_standard_filter": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "letter_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "default": "Today"
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Select",
+   "label": "Language",
+   "options": "Arabic\nEnglish",
+   "default": "Arabic",
+   "reqd": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "letter_type",
+   "fieldtype": "Link",
+   "label": "Letter Type",
+   "options": "Letter Type",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "letter_template",
+   "fieldtype": "Link",
+   "label": "Template",
+   "options": "Letter Template",
+   "print_hide": 1,
+   "no_copy": 1,
+   "description": "Choosing a template copies its text into Subject and Body, where you can edit it. The template does not change."
+  },
+  {
+   "fieldname": "has_amounts",
+   "fieldtype": "Check",
+   "label": "Has Amounts",
+   "fetch_from": "letter_type.has_amounts",
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nIssued\nSent\nArchived\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Outgoing Letter",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Link",
+   "label": "Workflow State",
+   "options": "Workflow State",
+   "hidden": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "read_only": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "verification_token",
+   "fieldtype": "Data",
+   "label": "Verification Token",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "print_hide": 1,
+   "report_hide": 1
+  },
+  {
+   "fieldname": "section_party",
+   "fieldtype": "Section Break",
+   "label": "Recipient"
+  },
+  {
+   "fieldname": "letter_party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "DocType",
+   "description": "Customer, Supplier or Employee. Leave empty to type the name yourself."
+  },
+  {
+   "fieldname": "letter_party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "letter_party_type",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "label": "To",
+   "reqd": 1,
+   "in_list_view": 1,
+   "bold": 1,
+   "description": "Filled from the party; may be typed when there is no party."
+  },
+  {
+   "fieldname": "column_break_party",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "attention",
+   "fieldtype": "Data",
+   "label": "Attention"
+  },
+  {
+   "fieldname": "cc",
+   "fieldtype": "Small Text",
+   "label": "CC"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "contract",
+   "fieldtype": "Link",
+   "label": "Contract",
+   "options": "Contract",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_letter",
+   "fieldtype": "Section Break",
+   "label": "Letter"
+  },
+  {
+   "fieldname": "in_reply_to",
+   "fieldtype": "Link",
+   "label": "In Reply To",
+   "options": "Incoming Letter",
+   "description": "The incoming letter this letter answers."
+  },
+  {
+   "fieldname": "column_break_reply",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "their_reference",
+   "fieldtype": "Data",
+   "label": "Their Reference",
+   "fetch_from": "in_reply_to.their_reference_no",
+   "read_only": 1
+  },
+  {
+   "fieldname": "their_letter_date",
+   "fieldtype": "Date",
+   "label": "Their Letter Date",
+   "fetch_from": "in_reply_to.their_letter_date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "references",
+   "fieldtype": "Table",
+   "label": "References",
+   "options": "Letter Reference",
+   "description": "Earlier letters, ours or theirs, that this letter refers to. Printed as Ref: lines."
+  },
+  {
+   "fieldname": "section_body",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Subject",
+   "reqd": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "body",
+   "fieldtype": "Text Editor",
+   "label": "Body",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_amounts",
+   "fieldtype": "Section Break",
+   "label": "Amounts",
+   "depends_on": "eval:doc.has_amounts",
+   "description": "Document fields only. No accounting entry is made."
+  },
+  {
+   "fetch_from": "company.default_currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Total Amount",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_amounts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "paid_amount",
+   "fieldtype": "Currency",
+   "label": "Paid Amount",
+   "options": "currency"
+  },
+  {
+   "fieldname": "balance_amount",
+   "fieldtype": "Currency",
+   "label": "Balance",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_signature",
+   "fieldtype": "Section Break",
+   "label": "Signature"
+  },
+  {
+   "fieldname": "signatory",
+   "fieldtype": "Link",
+   "label": "Signatory",
+   "options": "Employee",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "signatory_name",
+   "fieldtype": "Data",
+   "label": "Signatory Name",
+   "fetch_from": "signatory.employee_name",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "column_break_signature",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "signatory_designation",
+   "fieldtype": "Data",
+   "label": "Signatory Designation",
+   "fetch_from": "signatory.designation",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "letter_head",
+   "fieldtype": "Link",
+   "label": "Letter Head",
+   "options": "Letter Head",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "section_delivery",
+   "fieldtype": "Section Break",
+   "label": "Delivery and Archive",
+   "collapsible": 1,
+   "depends_on": "eval:doc.docstatus>0",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "sent_via",
+   "fieldtype": "Select",
+   "label": "Sent Via",
+   "options": "\nEmail\nWhatsApp\nBy Hand\nCourier\nFax\nOther",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Sent On",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "received_by",
+   "fieldtype": "Data",
+   "label": "Received By",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "column_break_delivery",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "signed_copy",
+   "fieldtype": "Attach",
+   "label": "Signed / Stamped Copy",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "archived",
+   "fieldtype": "Check",
+   "label": "Archived",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "is_submittable": 1,
+ "links": [
+  {
+   "link_doctype": "Incoming Letter",
+   "link_fieldname": "reply_letter"
+  }
+ ],
+ "modified": "2026-12-15 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Correspondence",
+ "name": "Outgoing Letter",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "role": "Correspondence Manager"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Correspondence User"
+  }
+ ],
+ "search_fields": "party_name,subject",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "subject",
+ "track_changes": 1,
+ "description": "A letter issued by the company. It takes its official number when it is first saved; submitting it locks the text.",
+ "default_print_format": "Outgoing Letter"
+}

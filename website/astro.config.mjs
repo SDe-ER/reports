@@ -40,6 +40,11 @@ export default defineConfig({
           items: [{ autogenerate: { directory: "reports" } }],
         },
         {
+          label: "Correspondence",
+          translations: { ar: "المراسلات" },
+          items: [{ autogenerate: { directory: "correspondence" } }],
+        },
+        {
           label: "ZATCA",
           translations: { ar: "هيئة الزكاة" },
           items: [{ autogenerate: { directory: "zatca" } }],

@@ -6,6 +6,44 @@ All notable changes to Sijill are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Added
+- Correspondence module: Outgoing Letter and Incoming Letter (submittable), with the master Letter Type (25 letter
+  types for contracting, extendable), Letter Template (Arabic and English, placeholders, preview with the letter head,
+  one default per type and language, Duplicate). Two roles: Correspondence User and Correspondence Manager. Built
+  on standard Frappe and ERPNext features wherever one does the job.
+- Approval workflow "Outgoing Letter Approval" (standard Workflow): Draft, Awaiting Approval, Rejected, Approved,
+  Cancelled.
+- Official numbers from a standard Naming Series, like a voucher book: the letter's number is its name, given when
+  it is saved and restarting every year (`OUT-.YYYY.-.####` and `IN-.YYYY.-.####` by default; change the format in
+  Document Naming Settings). A letter written without a template is numbered the same way. Approved and cancelled
+  letters cannot be deleted, only cancelled, and keep their number.
+- Templates are optional. Choosing one copies its text into the letter, where it stays editable; the template never
+  changes. Placeholder values are HTML-escaped. Only the listed placeholders are replaced: template text is never run
+  as code, so it cannot read other records.
+- Reply to an Incoming Letter: a new Outgoing Letter with "Re:", the sender's reference and a link back. The
+  Incoming Letter shows Replied and its reply. References print as "Ref:" lines with the letter number.
+- Amounts on financial letters (clearance, claims): total, paid and balance as document fields only. No GL entry. They are in the company's currency.
+- Print format "Outgoing Letter" in the approved SDCE print design (the same CSS as the CARD app's print formats),
+  Arabic or English by the letter's language, with a QR code on approved letters.
+- QR verification: a random token (not the letter number) opens the public page `/letter_verify`, which shows only
+  the number, date, recipient, issuer and whether the letter is valid or was cancelled.
+- Incoming Letter: "Reply Required" with a due date. Two standard Notifications (created on install, editable)
+  alert the owner and the Correspondence Managers in the app two days before the date and the day after it, while
+  the letter still waits for a reply.
+- Links to Project and Contract on both letters, with the letters shown on the Project, Contract, Customer and
+  Supplier dashboards.
+- Send by email from the letter (standard email composer); the letter is marked Sent. Correspondence Users can also mark
+  a letter as sent, attach the signed copy and archive it, without the right to submit letters.
+- Word-like editor toolbar on letters and templates: font and line spacing added to the standard editor.
+- Letters on the standard customer and supplier portal: a contact added under Portal Users on the Customer or
+  Supplier signs in the standard way (a password, or a link by email when System Settings > Login with email link is
+  on) and sees `/letters` (approved letters we sent them, each opening in the letter print) and `/received-letters`
+  (letters they sent us). Read-only. Their invoices are on ERPNext's own `/invoices` page.
+- Read-only API `sijill.correspondence.api.get_summary` for a Correspondence home page.
+- Arabic translations for all new labels.
+
 ## [0.1.6] - 2026-12-02
 
 ### Fixed

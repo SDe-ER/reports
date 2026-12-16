@@ -1,0 +1,14 @@
+{%- set is_outgoing = doc.doctype == "Outgoing Letter" -%}
+<div class="web-list-item transaction-list-item">
+	{%- if is_outgoing %}
+	<a class="no-underline text-reset" target="_blank" rel="noopener"
+		href="/printview?doctype=Outgoing%20Letter&name={{ doc.name|urlencode }}&format=Outgoing%20Letter">
+	{%- endif %}
+	<div class="row">
+		<div class="col-sm-3"><span dir="ltr" class="bold">{{ (doc.name if is_outgoing else (doc.their_reference_no or doc.name))|e }}</span></div>
+		<div class="col-sm-5">{{ doc.subject|e }}</div>
+		<div class="col-sm-2 text-muted">{{ _(doc.letter_type, context="Letter Type") if doc.letter_type else "" }}</div>
+		<div class="col-sm-2 text-muted text-right">{{ frappe.format_date(doc.letter_date if is_outgoing else doc.received_on) }}</div>
+	</div>
+	{%- if is_outgoing %}</a>{% endif %}
+</div>

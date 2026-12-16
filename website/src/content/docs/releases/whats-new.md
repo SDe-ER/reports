@@ -14,6 +14,18 @@ upgraded.
 
 ## Next release
 
+### Correspondence (version 0.2.0)
+
+- New page **Correspondence** with **Outgoing Letter** and **Incoming Letter**, letter types for contracting work,
+  Arabic and English templates you can edit, and a toolbar like a word processor.
+- A letter gets its official number from a yearly series when it is first saved, and a Correspondence Manager approves
+  it. Approved letters cannot be deleted, only cancelled. Deleting a draft can leave its number unused.
+- Every approved letter prints a QR code that opens a page confirming the letter is genuine.
+- Incoming letters can ask for a reply by a date, with reminders before and after it.
+- Letters on the standard customer and supplier portal: a contact added under Portal Users signs in the usual way and
+  sees the letters of their own company. Their invoices stay on ERPNext's own invoices page.
+  See [Letters](/reports/correspondence/letters/).
+
 ### Documentation
 
 - New section **ZATCA**: the Saudi VAT obligations behind the VAT return report, each with a link to its official

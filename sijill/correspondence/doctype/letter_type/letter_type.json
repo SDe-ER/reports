@@ -1,0 +1,109 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:letter_type",
+ "creation": "2026-12-15 12:00:00.000000",
+ "description": "A kind of letter (financial clearance, notice, claim ...). Types that carry amounts show the amount fields on the letter.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "letter_type",
+  "category",
+  "has_amounts",
+  "column_break_main",
+  "disabled",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "letter_type",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Letter Type",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "General",
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Category",
+   "options": "General\nContract\nFinancial\nNotice\nTechnical\nHR\nBank"
+  },
+  {
+   "default": "0",
+   "description": "Show Total, Paid and Balance on letters of this type (clearances, claims). Document fields only: no accounting entry is made.",
+   "fieldname": "has_amounts",
+   "fieldtype": "Check",
+   "label": "Has Amounts"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "icon": "tag",
+ "links": [
+  {
+   "link_doctype": "Letter Template",
+   "link_fieldname": "letter_type"
+  }
+ ],
+ "modified": "2026-12-15 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Correspondence",
+ "name": "Letter Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Correspondence Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Correspondence User"
+  }
+ ],
+ "quick_entry": 1,
+ "search_fields": "category",
+ "sort_field": "letter_type",
+ "sort_order": "ASC",
+ "states": [],
+ "track_changes": 1,
+ "translated_doctype": 1
+}

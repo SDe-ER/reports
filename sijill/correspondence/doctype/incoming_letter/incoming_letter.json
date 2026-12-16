@@ -1,0 +1,291 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-12-15 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "received_on",
+  "column_break_head",
+  "letter_type",
+  "status",
+  "amended_from",
+  "section_party",
+  "letter_party_type",
+  "letter_party",
+  "party_name",
+  "column_break_party",
+  "their_reference_no",
+  "their_letter_date",
+  "project",
+  "contract",
+  "section_letter",
+  "subject",
+  "summary",
+  "attachment",
+  "section_reply",
+  "reply_letter",
+  "column_break_reply",
+  "closed",
+  "reply_required",
+  "reply_due_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "IN-.YYYY.-.####",
+   "print_hide": 1,
+   "default": "IN-.YYYY.-.####",
+   "reqd": 1,
+   "no_copy": 1,
+   "set_only_once": 1,
+   "description": "The registration number is given from this series when the letter is saved, like a voucher book."
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "remember_last_selected_value": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "received_on",
+   "fieldtype": "Date",
+   "label": "Received On",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "letter_type",
+   "fieldtype": "Link",
+   "label": "Letter Type",
+   "options": "Letter Type",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nReceived\nReplied\nClosed\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Incoming Letter",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_party",
+   "fieldtype": "Section Break",
+   "label": "Sender"
+  },
+  {
+   "fieldname": "letter_party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "DocType",
+   "description": "Customer, Supplier or Employee. Leave empty to type the name yourself."
+  },
+  {
+   "fieldname": "letter_party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "letter_party_type",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "label": "From",
+   "reqd": 1,
+   "in_list_view": 1,
+   "bold": 1,
+   "description": "Filled from the party; may be typed when there is no party."
+  },
+  {
+   "fieldname": "column_break_party",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "their_reference_no",
+   "fieldtype": "Data",
+   "label": "Their Reference No.",
+   "in_list_view": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "their_letter_date",
+   "fieldtype": "Date",
+   "label": "Their Letter Date"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "contract",
+   "fieldtype": "Link",
+   "label": "Contract",
+   "options": "Contract",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_letter",
+   "fieldtype": "Section Break",
+   "label": "Letter"
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Subject",
+   "reqd": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "summary",
+   "fieldtype": "Text Editor",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Scanned Letter"
+  },
+  {
+   "fieldname": "section_reply",
+   "fieldtype": "Section Break",
+   "label": "Reply",
+   "depends_on": "eval:doc.docstatus>0"
+  },
+  {
+   "fieldname": "reply_letter",
+   "fieldtype": "Link",
+   "label": "Our Reply",
+   "options": "Outgoing Letter",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "Set when an Outgoing Letter that answers this letter is issued."
+  },
+  {
+   "fieldname": "column_break_reply",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "closed",
+   "fieldtype": "Check",
+   "label": "Closed",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "Tick when no reply is needed or the matter is settled."
+  },
+  {
+   "fieldname": "reply_required",
+   "fieldtype": "Check",
+   "label": "Reply Required",
+   "default": "0",
+   "allow_on_submit": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "reply_due_date",
+   "fieldtype": "Date",
+   "label": "Reply Required By",
+   "depends_on": "eval:doc.reply_required",
+   "mandatory_depends_on": "eval:doc.reply_required",
+   "allow_on_submit": 1,
+   "in_list_view": 1,
+   "description": "A reminder goes to the letter's owner and the Correspondence Managers two days before this date and again the day after it, while the letter still waits for a reply."
+  }
+ ],
+ "is_submittable": 1,
+ "links": [
+  {
+   "link_doctype": "Outgoing Letter",
+   "link_fieldname": "in_reply_to",
+   "group": "Replies"
+  }
+ ],
+ "modified": "2026-12-16 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Correspondence",
+ "name": "Incoming Letter",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "role": "Correspondence Manager"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "role": "Correspondence User"
+  }
+ ],
+ "search_fields": "party_name,subject,their_reference_no",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "subject",
+ "track_changes": 1,
+ "description": "A letter received by the company, registered with its own number."
+}

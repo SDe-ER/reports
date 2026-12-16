@@ -1,0 +1,127 @@
+{
+ "app": "sijill",
+ "charts": [],
+ "content": "[{\"id\": \"sjl-h-corr\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Correspondence</b></span>\", \"col\": 12}}, {\"id\": \"sjl-s-out\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Outgoing Letter\", \"col\": 3}}, {\"id\": \"sjl-s-in\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Incoming Letter\", \"col\": 3}}, {\"id\": \"sjl-s-tpl\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Letter Template\", \"col\": 3}}, {\"id\": \"sjl-s-type\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Letter Type\", \"col\": 3}}, {\"id\": \"sjl-sp-corr\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"sjl-c-letters\", \"type\": \"card\", \"data\": {\"card_name\": \"Letters\", \"col\": 4}}, {\"id\": \"sjl-c-setup\", \"type\": \"card\", \"data\": {\"card_name\": \"Templates and Types\", \"col\": 4}}]",
+ "creation": "2026-12-15 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "mail",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Correspondence",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Letters",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Outgoing Letter",
+   "link_count": 0,
+   "link_to": "Outgoing Letter",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Incoming Letter",
+   "link_count": 0,
+   "link_to": "Incoming Letter",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Templates and Types",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Letter Template",
+   "link_count": 0,
+   "link_to": "Letter Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Letter Type",
+   "link_count": 0,
+   "link_to": "Letter Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-15 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Correspondence",
+ "name": "Correspondence",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "Correspondence Manager"
+  },
+  {
+   "role": "Correspondence User"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 31.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Outgoing Letter",
+   "link_to": "Outgoing Letter",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Incoming Letter",
+   "link_to": "Incoming Letter",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Letter Template",
+   "link_to": "Letter Template",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Letter Type",
+   "link_to": "Letter Type",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Correspondence",
+ "type": "Workspace"
+}
