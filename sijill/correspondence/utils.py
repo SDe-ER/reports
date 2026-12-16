@@ -62,6 +62,13 @@ def set_company(doc):
 FILE_URL_PREFIXES = ("/files/", "/private/files/", "/api/method/", "http://", "https://")
 
 
+def sanitize_text(value: str | None) -> str | None:
+	"""Clean a text that holds HTML, whatever its form. A plain text stays as it is ("Pipes < 50 mm & fittings")."""
+	if value and re.search(r"<[A-Za-z/!?]", value):
+		return sanitize_html(value, always_sanitize=True)
+	return value
+
+
 def sanitize_fields(doc):
 	"""Frappe's own sanitiser skips attachments and any value that parses as JSON (a quoted string is valid JSON),
 	and its Standard print format prints most fields as HTML. Letters are printed for our managers and for
@@ -74,8 +81,8 @@ def sanitize_fields(doc):
 			# a pasted image is still a data: URL, which the sanitiser drops: save it as a file first, as Frappe does
 			extract_images_from_doc(doc, df.fieldname)
 			doc.set(df.fieldname, sanitize_html(doc.get(df.fieldname), always_sanitize=True))
-		elif df.fieldtype in ("Data", "Small Text", "Select") and re.search(r"<[A-Za-z/!?]", value):
-			doc.set(df.fieldname, sanitize_html(value, always_sanitize=True))
+		elif df.fieldtype in ("Data", "Small Text", "Select"):
+			doc.set(df.fieldname, sanitize_text(value))
 	validate_attachments(doc)
 
 

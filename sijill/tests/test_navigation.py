@@ -67,6 +67,7 @@ class TestNavigation(unittest.TestCase):
 		filters = {(f[1], f[3]) for f in json.loads(emails.filters)}
 		self.assertIn(("sent_or_received", "Received"), filters)
 		self.assertIn(("communication_medium", "Email"), filters)
+		self.assertIn(("email_status", "Spam,Trash"), filters)
 
 	def test_letters_have_a_desktop_tile(self):
 		"""Frappe imports shipped tiles only on a site that uses the icon grid, so the shipped row is

@@ -68,9 +68,11 @@ has_website_permission = {
 # The QR code on an approved letter's print.
 jinja = {"methods": ["sijill.correspondence.verify.sijill_letter_qr"]}
 
-# An Outgoing Letter emailed from its form is marked Sent.
+# An Outgoing Letter emailed from its form is marked Sent. The text of a received email is cleaned, because it
+# shows on the timeline of every document the email is linked to.
 doc_events = {
 	"Communication": {
+		"validate": "sijill.correspondence.incoming_email.clean_received_email",
 		"after_insert": "sijill.correspondence.email.on_communication",
 		"on_trash": "sijill.correspondence.email.on_communication_deleted",
 	},

@@ -63,6 +63,8 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
   the sender, subject, date, text and attachments of the email, and the sender's Customer, Supplier or Employee when
   exactly one has that address. Review it, add the sender's number and submit it as usual. Pressing the button again
   opens the same letter.
+- The email's PDF, or its first other attachment, becomes the **Scanned Letter**. Fill in **Company** and **From** when
+  they are empty. Emails marked Spam or Trash are not listed.
 - The email shows on the letter's timeline, and the letter shows **Source Email**.
 
 ## Templates and letter types

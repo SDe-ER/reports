@@ -14,11 +14,14 @@ All notable changes to Sijill are recorded here. The format follows
 - Dual-tone module icons for the Sijill and Correspondence sidebar headers (`public/icons/module-icons.svg`, registered
   with `app_include_icons`), on the same grid and tones as Frappe's and ERPNext's, and Solid and Subtle desktop tiles
   for both.
-- Incoming Emails: received emails (standard Communication) listed in the Correspondence sidebar. Register as Incoming
-  Letter on a received email makes a draft Incoming Letter with the sender, subject, date, text and attachments, finds
-  the sender's Customer, Supplier or Employee when exactly one contact matches, and links the email to the letter's
+- Incoming Emails: received emails (standard Communication, without Spam and Trash) listed in the Correspondence
+  sidebar. Register as Incoming Letter on a received email makes a draft Incoming Letter with the sender, subject, date,
+  text and attachments, finds the sender's Customer, Supplier or Employee when exactly one contact matches, and links the email to the letter's
   timeline. Registering the same email again returns the same letter. The user needs to create Incoming Letters and to
-  read the email under Frappe's own email rights.
+  read the email under Frappe's own email rights. The PDF of the email, or its first other attachment, becomes the
+  Scanned Letter; images inside the text do not. Company and From stay empty for the user to fill in when the email
+  and the defaults do not give them.
+- The text of received emails is always cleaned when they are stored and when they are registered.
 - Incoming Letter: read-only field Source Email (link to the Communication).
 
 ## [0.2.0] - 2026-12-15
