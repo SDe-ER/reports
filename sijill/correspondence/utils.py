@@ -62,11 +62,28 @@ def set_company(doc):
 FILE_URL_PREFIXES = ("/files/", "/private/files/", "/api/method/", "http://", "https://")
 
 
+TAG_START = r"<(?=[A-Za-z/!?])"
+
+
 def sanitize_text(value: str | None) -> str | None:
-	"""Clean a text that holds HTML, whatever its form. A plain text stays as it is ("Pipes < 50 mm & fittings")."""
-	if value and re.search(r"<[A-Za-z/!?]", value):
+	"""Clean a text that holds HTML. A plain text stays as it is ("Pipes < 50 mm & fittings")."""
+	if value and re.search(TAG_START, value):
 		return sanitize_html(value, always_sanitize=True)
 	return value
+
+
+def plain_text(value: str | None, length: int) -> str:
+	"""The words of a text without its HTML, cut to the length of a field."""
+	text = html.unescape(re.sub(TAG_START + r"[^>]*>", "", value or ""))
+	return re.sub(r"<+(?=[A-Za-z/!?])", "", text).strip()[:length].strip()
+
+
+def text_to_html(value: str | None) -> str | None:
+	"""A text without HTML keeps its lines in a Text Editor field."""
+	if not value or re.search(TAG_START, value):
+		return value
+	lines = [line.strip() for line in html.unescape(value).splitlines()]
+	return "".join(f"<p>{escape_html(line)}</p>" for line in lines if line)
 
 
 def sanitize_fields(doc):

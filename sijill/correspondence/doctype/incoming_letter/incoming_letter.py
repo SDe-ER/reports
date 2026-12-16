@@ -14,6 +14,11 @@ class IncomingLetter(Document):
 		"""Amend copies every field, also the no-copy ones: a new letter is not answered or closed yet."""
 		self.reply_letter = None
 		self.closed = 0
+		# an email has one active letter: it may have been registered again after this one was cancelled
+		if self.communication and frappe.db.exists(
+			"Incoming Letter", {"communication": self.communication, "docstatus": ("<", 2)}
+		):
+			self.communication = None
 
 	def validate(self):
 		sanitize_fields(self)

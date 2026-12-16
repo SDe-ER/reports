@@ -68,6 +68,9 @@ has_website_permission = {
 # The QR code on an approved letter's print.
 jinja = {"methods": ["sijill.correspondence.verify.sijill_letter_qr"]}
 
+# The files of an email get plain names before they are written (sijill/correspondence/attachments.py).
+extend_doctype_class = {"File": ["sijill.correspondence.attachments.EmailFile"]}
+
 # An Outgoing Letter emailed from its form is marked Sent. The text of a received email is cleaned, because it
 # shows on the timeline of every document the email is linked to.
 doc_events = {

@@ -930,3 +930,6 @@ msgstr "{0} ليس عنوان ملف صحيحًا."
 
 msgid "{0} {1} does not exist or you do not have access to it."
 msgstr "{0} {1} غير موجود أو ليس لديك صلاحية عليه."
+
+msgid "These files of the email were not copied to the letter: {0}"
+msgstr "لم تُنسخ ملفات البريد التالية إلى الخطاب: {0}"
