@@ -14,6 +14,14 @@ upgraded.
 
 ## Next release
 
+### Correspondence in the sidebar and email (version 0.3.0)
+
+- **Correspondence** has its own sidebar and its own tile on the desktop, and the Sijill and Correspondence icons now
+  match the rest of the desk.
+- **Incoming Emails** in the Correspondence sidebar lists the emails the company mailbox received. **Register as
+  Incoming Letter** on an email makes a draft incoming letter from it, with its attachments. See
+  [Letters](/reports/correspondence/letters/).
+
 ### Correspondence (version 0.2.0)
 
 - New page **Correspondence** with **Outgoing Letter** and **Incoming Letter**, letter types for contracting work,

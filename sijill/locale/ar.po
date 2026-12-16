@@ -319,6 +319,21 @@ msgstr "مرجع خطاب"
 msgid "Letters"
 msgstr "الخطابات"
 
+msgid "Incoming Emails"
+msgstr "البريد الوارد"
+
+msgid "Register as Incoming Letter"
+msgstr "تسجيل كخطاب وارد"
+
+msgid "Source Email"
+msgstr "البريد الإلكتروني الأصلي"
+
+msgid "The email this letter was registered from."
+msgstr "البريد الإلكتروني الذي سُجّل منه هذا الخطاب."
+
+msgid "Only a received email can be registered as an incoming letter."
+msgstr "لا يُسجَّل كخطاب وارد إلا بريد إلكتروني وارد."
+
 msgid "Templates and Types"
 msgstr "القوالب والأنواع"
 
@@ -915,3 +930,6 @@ msgstr "{0} ليس عنوان ملف صحيحًا."
 
 msgid "{0} {1} does not exist or you do not have access to it."
 msgstr "{0} {1} غير موجود أو ليس لديك صلاحية عليه."
+
+msgid "These files of the email were not copied to the letter: {0}"
+msgstr "لم تُنسخ ملفات البريد التالية إلى الخطاب: {0}"

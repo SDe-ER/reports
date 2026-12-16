@@ -5,11 +5,13 @@
 
 import html
 import re
+from html.entities import html5
 
 import frappe
 from frappe import _
 from frappe.core.doctype.file.utils import extract_images_from_doc
 from frappe.utils import escape_html, flt, fmt_money, formatdate, sanitize_html
+from frappe.utils.html_utils import acceptable_elements
 
 PARTY_NAME_FIELD = {
 	"Customer": "customer_name",
@@ -62,6 +64,53 @@ def set_company(doc):
 FILE_URL_PREFIXES = ("/files/", "/private/files/", "/api/method/", "http://", "https://")
 
 
+TAG_START = r"<(?=[A-Za-z/!?])"
+HTML_ELEMENTS = acceptable_elements | {"html", "head", "body", "meta", "title", "style", "script", "svg"}
+
+
+def has_html(value: str) -> bool:
+	"""Whether a text holds an HTML element. "<DN50 and >DN80" and "<name@example.com>" are not one."""
+	return any(name.lower() in HTML_ELEMENTS for name in re.findall(r"</?([A-Za-z][\w-]*)(?=[\s/>])", value))
+
+
+def sanitize_text(value: str | None, less_than: str = "< ") -> str | None:
+	"""Clean a text that may hold HTML, and keep every word of one that does not: in "Pipes <DN50 rejected" the "<"
+	is a sign and not a tag, as is one that nothing closes at the end of an HTML text. It is written as `less_than`,
+	which no browser reads as a tag: "< " in a one-line field, "&lt;" in a field that holds HTML."""
+	if not value:
+		return value
+	end = value.rfind(">") + 1 if has_html(value) else 0
+	value = value[:end] + re.sub(TAG_START, less_than, value[end:])
+	if re.search(TAG_START, value):
+		return sanitize_html(value, always_sanitize=True)
+	return value
+
+
+def unescape(value: str) -> str:
+	"""Entities as Frappe writes them. "Terms&regulations;" is not "Terms®ulations;": Python also decodes the start of
+	a word, so only a whole name counts."""
+
+	def decode(match):
+		name = match[1]
+		return html.unescape(match[0]) if name[0] == "#" or f"{name};" in html5 else match[0]
+
+	return re.sub(r"&(#\d{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});", decode, value)
+
+
+def plain_text(value: str | None, length: int) -> str:
+	"""The words of a text without its HTML, cut to the length of a field."""
+	text = unescape(re.sub(TAG_START + r"[^>]*>", "", value or ""))
+	return re.sub(TAG_START, "< ", text).strip()[:length].strip()
+
+
+def text_to_html(value: str | None) -> str | None:
+	"""A text without HTML keeps its lines in a Text Editor field."""
+	if not value or re.search(TAG_START, value):
+		return value
+	lines = [line.strip() for line in unescape(value).splitlines()]
+	return "".join(f"<p>{escape_html(line)}</p>" for line in lines if line)
+
+
 def sanitize_fields(doc):
 	"""Frappe's own sanitiser skips attachments and any value that parses as JSON (a quoted string is valid JSON),
 	and its Standard print format prints most fields as HTML. Letters are printed for our managers and for
@@ -74,8 +123,8 @@ def sanitize_fields(doc):
 			# a pasted image is still a data: URL, which the sanitiser drops: save it as a file first, as Frappe does
 			extract_images_from_doc(doc, df.fieldname)
 			doc.set(df.fieldname, sanitize_html(doc.get(df.fieldname), always_sanitize=True))
-		elif df.fieldtype in ("Data", "Small Text", "Select") and re.search(r"<[A-Za-z/!?]", value):
-			doc.set(df.fieldname, sanitize_html(value, always_sanitize=True))
+		elif df.fieldtype in ("Data", "Small Text", "Select"):
+			doc.set(df.fieldname, sanitize_text(value))
 	validate_attachments(doc)
 
 

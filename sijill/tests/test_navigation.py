@@ -2,7 +2,9 @@
 # For license information, please see license.txt
 
 import json
+import re
 import unittest
+from pathlib import Path
 
 import frappe
 
@@ -53,3 +55,45 @@ class TestNavigation(unittest.TestCase):
 
 	def test_app_permission(self):
 		self.assertTrue(has_app_permission())
+
+	def test_correspondence_sidebar_lists_letters_and_incoming_emails(self):
+		sidebar = frappe.get_doc("Sidebar", "Correspondence")
+		self.assertEqual(sidebar.module, "Correspondence")
+		links = {(item.link_type, item.link_to): item for item in sidebar.items if item.type == "Link"}
+		for doctype in ("Outgoing Letter", "Incoming Letter", "Letter Template", "Letter Type"):
+			self.assertIn(("DocType", doctype), links)
+		self.assertIn(("Workspace", "Correspondence"), links)
+		emails = links[("DocType", "Communication")]
+		filters = {(f[1], f[3]) for f in json.loads(emails.filters)}
+		self.assertIn(("sent_or_received", "Received"), filters)
+		self.assertIn(("communication_medium", "Email"), filters)
+		self.assertIn(("email_status", "Spam,Trash"), filters)
+
+	def test_letters_have_a_desktop_tile(self):
+		"""Frappe imports shipped tiles only on a site that uses the icon grid, so the shipped row is
+		checked as Sijill ships it, and its sidebar must exist for the tile to open."""
+		path = Path(frappe.get_app_path("sijill", "desktop_icon", "correspondence.json"))
+		icon = json.loads(path.read_text())
+		self.assertEqual(
+			(icon["doctype"], icon["name"], icon["app"]), ("Desktop Icon", "Correspondence", "sijill")
+		)
+		self.assertEqual((icon["link_type"], icon["link_to"]), ("Workspace Sidebar", "Correspondence"))
+		self.assertTrue(frappe.db.exists("Sidebar", icon["link_to"]))
+
+	def test_header_icons_come_from_the_registered_sprite(self):
+		"""Each Sijill sidebar header names a dual-tone symbol that Sijill's own sprite carries, and the
+		sprite is registered, so the header never falls back to a blank icon."""
+		self.assertIn("/assets/sijill/icons/module-icons.svg", frappe.get_hooks("app_include_icons"))
+		sprite = Path(frappe.get_app_path("sijill", "public", "icons", "module-icons.svg")).read_text()
+		symbols = set(re.findall(r'<symbol[^>]*\bid="icon-([a-z0-9-]+)"', sprite))
+		for name in ("Sijill", "Correspondence"):
+			header = frappe.db.get_value("Sidebar", name, "header_icon")
+			self.assertTrue(header.endswith("-duotone"), header)
+			self.assertIn(header, symbols)
+
+	def test_desktop_tiles_have_both_styles(self):
+		"""Frappe picks a tile's picture by its label, in the user's Solid or Subtle style."""
+		base = Path(frappe.get_app_path("sijill", "public", "icons", "desktop_icons"))
+		for label in ("Sijill", "Correspondence"):
+			for style in ("solid", "subtle"):
+				self.assertTrue((base / style / f"{frappe.scrub(label)}.svg").exists(), (label, style))

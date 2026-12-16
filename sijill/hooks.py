@@ -22,13 +22,21 @@ add_to_apps_screen = [
 	}
 ]
 
+# Sijill's dual-tone module icons (sidebar headers and dock), drawn on the same grid and in the same two
+# tones as Frappe's and ERPNext's, so the Sijill and Correspondence headers match the rest of the desk.
+# Desktop tiles come from public/icons/desktop_icons/{solid,subtle}/, which Frappe finds by label.
+app_include_icons = ["/assets/sijill/icons/module-icons.svg"]
+
 before_install = "sijill.correspondence.setup.before_install"
 after_install = "sijill.correspondence.setup.after_install"
 
-# Font family and line spacing in the letter body editor (Outgoing Letter, Letter Template).
+# Font family and line spacing in the letter body editor (Outgoing Letter, Letter Template), and the
+# button that registers a received email as an Incoming Letter.
 doctype_js = {
 	"Outgoing Letter": "public/js/letter_editor.js",
 	"Letter Template": "public/js/letter_editor.js",
+	# Register a received email as an Incoming Letter.
+	"Communication": "public/js/communication.js",
 }
 
 # Letters on the party and project dashboards.
@@ -60,11 +68,19 @@ has_website_permission = {
 # The QR code on an approved letter's print.
 jinja = {"methods": ["sijill.correspondence.verify.sijill_letter_qr"]}
 
-# An Outgoing Letter emailed from its form is marked Sent.
+# The files of an email get plain names before they are written (sijill/correspondence/attachments.py).
+extend_doctype_class = {"File": ["sijill.correspondence.attachments.EmailFile"]}
+
+# An Outgoing Letter emailed from its form is marked Sent. The text of a received email is cleaned, because it
+# shows on the timeline of every document the email is linked to.
 doc_events = {
 	"Communication": {
+		"validate": "sijill.correspondence.incoming_email.clean_received_email",
 		"after_insert": "sijill.correspondence.email.on_communication",
-		"on_trash": "sijill.correspondence.email.on_communication_deleted",
+		"on_trash": [
+			"sijill.correspondence.email.on_communication_deleted",
+			"sijill.correspondence.incoming_email.on_email_deleted",
+		],
 	},
 }
 
