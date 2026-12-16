@@ -59,7 +59,17 @@ def make_incoming_letter(communication: str) -> str:
 	)
 	letter.insert()
 
+	# Frappe already attaches the file named in the Attach field when the letter is saved; copy the rest once.
 	for f in files:
+		if frappe.db.exists(
+			"File",
+			{
+				"attached_to_doctype": "Incoming Letter",
+				"attached_to_name": letter.name,
+				"file_url": f.file_url,
+			},
+		):
+			continue
 		frappe.get_doc(
 			{
 				"doctype": "File",
