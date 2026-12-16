@@ -5,6 +5,7 @@ the operational record (backups, images, checks) is kept in the private SDCE wor
 
 | Version | Tag | Commit | Deployed (UTC) | Notes |
 |---|---|---|---|---|
+| 0.3.0 | [v0.3.0](https://github.com/SDe-ER/reports/releases/tag/v0.3.0) | `d80e3f0` | 2026-12-16 19:18 | Correspondence sidebar and icons; register received emails as Incoming Letters (migrate) |
 | 0.2.0 | [v0.2.0](https://github.com/SDe-ER/reports/releases/tag/v0.2.0) | `4f027eb` | 2026-12-16 05:28 | Correspondence module; upgrade from 0.1.6 (migrate). |
 | 0.1.6 | [v0.1.6](https://github.com/SDe-ER/reports/releases/tag/v0.1.6) | `641fb3f` | 2026-12-02 09:00 | Desk shows the Saudi Riyal sign in the Customer/Supplier Overview and Project Costing cards (boot copy of the Currency symbol decoded; stored symbol, server prints, PDFs and ZATCA XML unchanged; see KNOWN-ISSUES.md, frappe/frappe#48785). No schema or patch change (migrate). |
 | 0.1.5 (unchanged) | [v0.1.5](https://github.com/SDe-ER/reports/releases/tag/v0.1.5) | `6c5d1ab` | 2026-12-02 05:34 | Same Sijill code redeployed with the platform upgrade frappe 16.62.0, erpnext 16.61.0, hrms 16.60.1, ksa_compliance 0.63.1 (migrate). CI of v0.1.5 passed on frappe v16.62.0 / erpnext v16.61.0. |
