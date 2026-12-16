@@ -32,7 +32,11 @@ class TestNavigation(unittest.TestCase):
 		shortcuts = {(s.type, s.link_to) for s in workspace.shortcuts}
 		for doctype in ("Outgoing Letter", "Incoming Letter", "Letter Template"):
 			self.assertIn(("DocType", doctype), shortcuts)
-		cards = {block["data"].get("card_name") for block in json.loads(workspace.content) if block["type"] == "card"}
+		cards = {
+			block["data"].get("card_name")
+			for block in json.loads(workspace.content)
+			if block["type"] == "card"
+		}
 		self.assertIn("Correspondence", cards)
 		self.assertIn("Correspondence", {link.label for link in workspace.links if link.type == "Card Break"})
 
@@ -65,18 +69,24 @@ class TestNavigation(unittest.TestCase):
 	def test_app_permission(self):
 		self.assertTrue(has_app_permission())
 
-	def test_correspondence_sidebar_lists_letters_and_incoming_emails(self):
+	def test_correspondence_sidebar_lists_letters_only(self):
+		"""Letters are registered by hand with their scanned copy; email is not part of the letters screens."""
 		sidebar = frappe.get_doc("Sidebar", "Correspondence")
 		self.assertEqual(sidebar.module, "Correspondence")
-		links = {(item.link_type, item.link_to): item for item in sidebar.items if item.type == "Link"}
+		links = {(item.link_type, item.link_to) for item in sidebar.items if item.type == "Link"}
 		for doctype in ("Outgoing Letter", "Incoming Letter", "Letter Template", "Letter Type"):
 			self.assertIn(("DocType", doctype), links)
 		self.assertIn(("Workspace", "Correspondence"), links)
-		emails = links[("DocType", "Communication")]
-		filters = {(f[1], f[3]) for f in json.loads(emails.filters)}
-		self.assertIn(("sent_or_received", "Received"), filters)
-		self.assertIn(("communication_medium", "Email"), filters)
-		self.assertIn(("email_status", "Spam,Trash"), filters)
+		self.assertNotIn(("DocType", "Communication"), links)
+
+	def test_no_email_buttons_on_the_letter_screens(self):
+		self.assertNotIn("Communication", frappe.get_hooks("doctype_js") or {})
+		script = Path(
+			frappe.get_app_path(
+				"sijill", "correspondence", "doctype", "outgoing_letter", "outgoing_letter.js"
+			)
+		).read_text()
+		self.assertNotIn("Send by Email", script)
 
 	def test_letters_have_a_desktop_tile(self):
 		"""Frappe imports shipped tiles only on a site that uses the icon grid, so the shipped row is

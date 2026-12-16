@@ -30,13 +30,10 @@ app_include_icons = ["/assets/sijill/icons/module-icons.svg"]
 before_install = "sijill.correspondence.setup.before_install"
 after_install = "sijill.correspondence.setup.after_install"
 
-# Font family and line spacing in the letter body editor (Outgoing Letter, Letter Template), and the
-# button that registers a received email as an Incoming Letter.
+# Font family and line spacing in the letter body editor (Outgoing Letter, Letter Template).
 doctype_js = {
 	"Outgoing Letter": "public/js/letter_editor.js",
 	"Letter Template": "public/js/letter_editor.js",
-	# Register a received email as an Incoming Letter.
-	"Communication": "public/js/communication.js",
 }
 
 # Letters on the party and project dashboards.

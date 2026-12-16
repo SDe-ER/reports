@@ -27,7 +27,6 @@ frappe.ui.form.on("Outgoing Letter", {
 			frm.add_custom_button(__("Attach Signed Copy"), () => attach_signed_copy(frm));
 		}
 		if (frm.doc.docstatus === 1 && frm.perm[0]?.write && frm.doc.status !== "Archived") {
-			frm.add_custom_button(__("Send by Email"), () => send_email(frm));
 			if (!frm.doc.sent_on) {
 				frm.add_custom_button(__("Mark as Sent"), () => mark_sent(frm));
 			}
@@ -241,31 +240,4 @@ function mark_sent(frm) {
 		},
 	});
 	d.show();
-}
-
-const PARTY_EMAIL_FIELD = { Customer: "email_id", Supplier: "email_id", Employee: "prefered_email" };
-
-// Opens Frappe's email composer with the letter's PDF (official print format) attached. Nothing is sent until the
-// user presses Send in the composer; the email is logged as a Communication on the letter and the letter is then
-// marked Sent (sijill.correspondence.email).
-async function send_email(frm) {
-	let recipients = "";
-	const field = PARTY_EMAIL_FIELD[frm.doc.letter_party_type];
-	if (field && frm.doc.letter_party) {
-		const r = await frappe.db.get_value(frm.doc.letter_party_type, frm.doc.letter_party, field);
-		recipients = (r.message && r.message[field]) || "";
-	}
-	new frappe.views.CommunicationComposer({
-		doc: frm.doc,
-		frm,
-		recipients,
-		subject: `${frm.doc.subject} (${frm.doc.name})`,
-		message: __("Dear {0},<br><br>Please find attached our letter No. {1}.<br><br>Regards", [
-			frappe.utils.escape_html(frm.doc.party_name || ""),
-			frm.doc.name,
-		]),
-		attach_document_print: true,
-		print_format: "Outgoing Letter",
-		real_name: frm.doc.party_name,
-	});
 }

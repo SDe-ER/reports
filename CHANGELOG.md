@@ -13,6 +13,11 @@ All notable changes to Sijill are recorded here. The format follows
   Letter Template) and a Correspondence card with the letter lists, beside Saudi VAT. The workspace file's `modified`
   moves forward so sites that already have Sijill pick it up on migrate.
 
+### Changed
+- Letters are registered by hand, with their number and, for incoming letters, the scanned letter and notes. Email is
+  taken off the letter screens: no Send by Email on an Outgoing Letter, no Incoming Emails in the Correspondence
+  sidebar, and no Register as Incoming Letter button on emails. Letters already linked to an email keep that link.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added
