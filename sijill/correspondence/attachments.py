@@ -12,6 +12,7 @@ from urllib.parse import quote
 import frappe
 from frappe.model.document import Document
 
+COPY_ERRORS = (frappe.ValidationError, frappe.PermissionError, OSError)
 NOT_PLAIN = re.compile(r"[<>\"'`\x00-\x1f]")
 
 
@@ -109,7 +110,7 @@ def copy_files_to_letter(files: list, letter, scanned_letter=None) -> list[str]:
 			file.create_attachment_copy(
 				letter.doctype, letter.name, "attachment" if file is scanned_letter else None
 			)
-		except frappe.ValidationError, frappe.PermissionError, OSError:
+		except COPY_ERRORS:
 			frappe.db.rollback(save_point="copy_email_file")
 			del frappe.local.message_log[messages:]
 			not_copied.append(file.file_name or file.file_url)
