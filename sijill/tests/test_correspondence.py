@@ -438,9 +438,23 @@ class TestCorrespondence(ERPNextTestSuite):
 		first.db_set("letter_head", site_default)
 		first.reload()
 		amended = frappe.copy_doc(apply_workflow(first.as_dict(), "Cancel"))
-		amended.update({"docstatus": 0, "amended_from": first.name, "workflow_state": None})
+		amended.update({"docstatus": 0, "amended_from": first.name})
 		amended.insert()
 		self.assertEqual(amended.letter_head, site_default)
+
+	def test_cancelled_letter_can_be_amended(self):
+		# the Desk's Amend, like copy_doc, copies the no-copy fields too
+		first = approve(make_letter())
+		mark_sent(first.name, "Courier")
+		first.reload()
+		amended = frappe.copy_doc(apply_workflow(first.as_dict(), "Cancel"))
+		amended.update({"docstatus": 0, "amended_from": first.name})
+		amended.insert()
+		self.assertEqual((amended.status, amended.workflow_state), ("Draft", "Draft"))
+		self.assertFalse(amended.verification_token or amended.sent_via or amended.sent_on)
+		amended = approve(amended)
+		self.assertEqual(amended.status, "Issued")
+		self.assertNotEqual(amended.verification_token, first.verification_token)
 
 	def test_one_default_template_per_type_and_language(self):
 		names = []

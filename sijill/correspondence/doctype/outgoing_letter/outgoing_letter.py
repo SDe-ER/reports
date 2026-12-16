@@ -23,6 +23,19 @@ REFERENCE_NO_FIELD = {"Outgoing Letter": "name", "Incoming Letter": "their_refer
 
 
 class OutgoingLetter(Document):
+	def before_insert(self):
+		"""Amend copies every field, also the no-copy ones: a new letter has its own code, approval and delivery."""
+		for field in (
+			"verification_token",
+			"workflow_state",
+			"sent_via",
+			"sent_on",
+			"received_by",
+			"signed_copy",
+			"archived",
+		):
+			self.set(field, None)
+
 	def validate(self):
 		sanitize_fields(self)
 		set_company(self)

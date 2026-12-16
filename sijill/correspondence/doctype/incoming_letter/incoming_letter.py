@@ -10,6 +10,11 @@ from sijill.correspondence.utils import sanitize_fields, set_company, validate_p
 
 
 class IncomingLetter(Document):
+	def before_insert(self):
+		"""Amend copies every field, also the no-copy ones: a new letter is not answered or closed yet."""
+		self.reply_letter = None
+		self.closed = 0
+
 	def validate(self):
 		sanitize_fields(self)
 		set_company(self)
