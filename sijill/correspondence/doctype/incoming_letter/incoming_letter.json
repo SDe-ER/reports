@@ -27,6 +27,7 @@
   "subject",
   "summary",
   "attachment",
+  "communication",
   "section_reply",
   "reply_letter",
   "column_break_reply",
@@ -176,6 +177,16 @@
    "label": "Scanned Letter"
   },
   {
+   "fieldname": "communication",
+   "fieldtype": "Link",
+   "label": "Source Email",
+   "options": "Communication",
+   "read_only": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "The email this letter was registered from."
+  },
+  {
    "fieldname": "section_reply",
    "fieldtype": "Section Break",
    "label": "Reply",
@@ -230,7 +241,7 @@
    "group": "Replies"
   }
  ],
- "modified": "2026-12-16 20:00:00.000000",
+ "modified": "2026-12-16 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Correspondence",
  "name": "Incoming Letter",

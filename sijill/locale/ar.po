@@ -319,6 +319,21 @@ msgstr "مرجع خطاب"
 msgid "Letters"
 msgstr "الخطابات"
 
+msgid "Incoming Emails"
+msgstr "البريد الوارد"
+
+msgid "Register as Incoming Letter"
+msgstr "تسجيل كخطاب وارد"
+
+msgid "Source Email"
+msgstr "البريد الإلكتروني الأصلي"
+
+msgid "The email this letter was registered from."
+msgstr "البريد الإلكتروني الذي سُجّل منه هذا الخطاب."
+
+msgid "Only a received email can be registered as an incoming letter."
+msgstr "لا يُسجَّل كخطاب وارد إلا بريد إلكتروني وارد."
+
 msgid "Templates and Types"
 msgstr "القوالب والأنواع"
 

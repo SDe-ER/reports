@@ -6,6 +6,21 @@ All notable changes to Sijill are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
+### Added
+- Correspondence has its own Sidebar (Correspondence module) and Desktop Icon, so letters open in their own section of
+  the desk. The sidebar lists Outgoing and Incoming Letter, Incoming Emails, Letter Template and Letter Type.
+- Dual-tone module icons for the Sijill and Correspondence sidebar headers (`public/icons/module-icons.svg`, registered
+  with `app_include_icons`), on the same grid and tones as Frappe's and ERPNext's, and Solid and Subtle desktop tiles
+  for both.
+- Incoming Emails: received emails (standard Communication) listed in the Correspondence sidebar. Register as Incoming
+  Letter on a received email makes a draft Incoming Letter with the sender, subject, date, text and attachments, finds
+  the sender's Customer, Supplier or Employee when exactly one contact matches, and links the email to the letter's
+  timeline. Registering the same email again returns the same letter. The user needs to create Incoming Letters and to
+  read the email under Frappe's own email rights.
+- Incoming Letter: read-only field Source Email (link to the Communication).
+
 ## [0.2.0] - 2026-12-15
 
 ### Added

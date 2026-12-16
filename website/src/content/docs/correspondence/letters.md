@@ -55,6 +55,16 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
 - Letters can be linked to a **Project** and a **Contract**, and appear on the dashboards of the Project, Contract,
   Customer and Supplier.
 
+## Letters that arrive by email
+
+- When the company mailbox is set up as an incoming Email Account, the emails it receives appear under
+  **Incoming Emails** in the Correspondence sidebar. Which users see them follows Frappe's own email rights.
+- Open an email that is a real letter and press **Register as Incoming Letter**. A draft Incoming Letter is made with
+  the sender, subject, date, text and attachments of the email, and the sender's Customer, Supplier or Employee when
+  exactly one has that address. Review it, add the sender's number and submit it as usual. Pressing the button again
+  opens the same letter.
+- The email shows on the letter's timeline, and the letter shows **Source Email**.
+
 ## Templates and letter types
 
 **Letter Type** is a list you can extend. **Letter Template** holds Arabic and English text with placeholders such as
