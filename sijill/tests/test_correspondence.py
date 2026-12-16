@@ -431,6 +431,17 @@ class TestCorrespondence(ERPNextTestSuite):
 		self.assertEqual(letter.letter_head, names[1])
 		self.assertEqual(make_letter(letter_head=names[1]).letter_head, names[1])
 
+		# the site's default letter head, which Frappe fills in, does not hide the company's; an amendment keeps its own
+		frappe.defaults.set_user_default("letter_head", names[1])
+		self.assertEqual(make_letter().letter_head, names[0])
+		first = approve(make_letter())
+		first.db_set("letter_head", names[1])
+		first.reload()
+		amended = frappe.copy_doc(apply_workflow(first.as_dict(), "Cancel"))
+		amended.update({"docstatus": 0, "amended_from": first.name, "workflow_state": None})
+		amended.insert()
+		self.assertEqual(amended.letter_head, names[1])
+
 	def test_one_default_template_per_type_and_language(self):
 		names = []
 		for i in range(2):

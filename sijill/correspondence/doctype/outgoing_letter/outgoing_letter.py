@@ -150,7 +150,9 @@ class OutgoingLetter(Document):
 			automatic = before.company != self.company and self.letter_head == before.letter_head
 		else:
 			# Frappe fills a new letter with the site's default letter head, whatever its company
-			automatic = self.letter_head == frappe.defaults.get_user_default("letter_head")
+			# (an amended letter keeps the one it had)
+			site_default = frappe.defaults.get_user_default("letter_head")
+			automatic = not self.amended_from and self.letter_head == site_default
 		if self.company and (automatic or not self.letter_head):
 			company_letter_head = frappe.get_cached_value("Company", self.company, "default_letter_head")
 			self.letter_head = company_letter_head or (None if before else self.letter_head)

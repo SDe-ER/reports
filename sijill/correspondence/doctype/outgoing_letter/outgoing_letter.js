@@ -139,7 +139,8 @@ function is_template_subject(frm) {
 // true when the user rewrote the subject that the template gave: filling the text again keeps it
 function is_own_subject(frm) {
 	const r = frm.__rendered;
-	return !!r && r.docname === frm.doc.name && !!r.subject && r.subject !== frm.doc.subject;
+	const subject = frm.doc.subject;
+	return !!r && r.docname === frm.doc.name && !!r.subject && !!subject && r.subject !== subject;
 }
 
 function template_values(frm) {

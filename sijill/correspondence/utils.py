@@ -59,7 +59,7 @@ def set_company(doc):
 		)
 
 
-FILE_URL_PREFIXES = ("/files/", "/private/files/", "http://", "https://")
+FILE_URL_PREFIXES = ("/files/", "/private/files/", "/api/method/", "http://", "https://")
 
 
 def sanitize_fields(doc):
