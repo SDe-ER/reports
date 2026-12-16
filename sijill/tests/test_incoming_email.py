@@ -63,6 +63,9 @@ class TestIncomingEmail(ERPNextTestSuite):
 		make_company()
 		make_defaults()
 		make_parties()
+		# A letter from an email takes the default company, as every letter does.
+		frappe.defaults.set_user_default("Company", COMPANY)
+		self.addCleanup(frappe.defaults.clear_user_default, "Company")
 
 	def test_received_email_becomes_a_draft_letter(self):
 		make_contact(SENDER, "Customer", CUSTOMER)

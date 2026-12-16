@@ -69,9 +69,15 @@ class TestNavigation(unittest.TestCase):
 		self.assertIn(("communication_medium", "Email"), filters)
 
 	def test_letters_have_a_desktop_tile(self):
-		icon = frappe.get_doc("Desktop Icon", "Correspondence")
-		self.assertEqual(icon.app, "sijill")
-		self.assertEqual((icon.link_type, icon.link_to), ("Workspace Sidebar", "Correspondence"))
+		"""Frappe imports shipped tiles only on a site that uses the icon grid, so the shipped row is
+		checked as Sijill ships it, and its sidebar must exist for the tile to open."""
+		path = Path(frappe.get_app_path("sijill", "desktop_icon", "correspondence.json"))
+		icon = json.loads(path.read_text())
+		self.assertEqual(
+			(icon["doctype"], icon["name"], icon["app"]), ("Desktop Icon", "Correspondence", "sijill")
+		)
+		self.assertEqual((icon["link_type"], icon["link_to"]), ("Workspace Sidebar", "Correspondence"))
+		self.assertTrue(frappe.db.exists("Sidebar", icon["link_to"]))
 
 	def test_header_icons_come_from_the_registered_sprite(self):
 		"""Each Sijill sidebar header names a dual-tone symbol that Sijill's own sprite carries, and the
