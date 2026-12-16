@@ -303,6 +303,42 @@ class TestIncomingEmail(ERPNextTestSuite):
 				self.assertTrue(file.exists_on_disk())
 		self.assertTrue(old.exists_on_disk())
 
+	def test_files_of_a_sent_email_keep_their_names(self):
+		email = make_email(sent_or_received="Sent", attach=False)
+		file = attach_file(email, "Owner's copy.txt", b"sent with our own email")
+		self.assertIn("Owner's copy", file.file_url)
+
+	def test_link_to_a_file_still_opens_the_same_address(self):
+		email = make_email(attach=False)
+		file = attach_file(email, None, None, file_url="https://files.example.com/Owner's copy.pdf")
+		self.assertEqual(file.file_url, "https://files.example.com/Owner%27s copy.pdf")
+
+	def test_long_names_fit_on_disk(self):
+		old = frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": "'" + "ح" * 120 + ".txt",
+				"content": b"long name",
+				"is_private": 1,
+			}
+		).insert(ignore_permissions=True)
+		file = attach_file(make_email(attach=False), "other name.txt", b"long name")
+		self.assertNotEqual(file.file_url, old.file_url)
+		self.assertTrue(file.exists_on_disk())
+
+	def test_a_letter_already_registered_needs_read_permission(self):
+		email = make_email(attach=False)
+		letter = make_incoming_letter(email.name)
+		check = frappe.has_permission
+
+		def denied(doctype, ptype="read", doc=None, **kwargs):
+			if doc == letter:
+				raise frappe.PermissionError
+			return check(doctype, ptype, doc, **kwargs)
+
+		with patch("frappe.has_permission", side_effect=denied):
+			self.assertRaises(frappe.PermissionError, make_incoming_letter, email.name)
+
 	def test_same_bytes_as_an_older_file_still_get_a_plain_name(self):
 		frappe.get_doc(
 			{"doctype": "File", "file_name": 'Same "bytes".txt', "content": b"same bytes", "is_private": 1}
@@ -348,6 +384,41 @@ class TestIncomingEmail(ERPNextTestSuite):
 		self.assertFalse(
 			frappe.db.get_value("Incoming Letter", make_incoming_letter(email.name), "attachment")
 		)
+
+	def test_documents_and_images_come_before_other_files(self):
+		email = make_email(attach=False)
+		attach_file(email, "signature.p7s", b"a signature")
+		plan = attach_file(email, "letter.txt", b"the letter itself")
+		content = f'<p>See <a href="{plan.unique_url}">letter.txt</a></p>'
+		frappe.db.set_value("Communication", email.name, "content", content)
+		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		self.assertEqual(letter.attachment, plan.file_url)
+
+	def test_same_file_twice_is_still_the_scanned_letter(self):
+		email = make_email(attach=False)
+		first = attach_file(email, "twice.txt", b"attached twice")
+		frappe.db.set_value("File", first.name, "attached_to_field", "content")
+		second = attach_file(email, "twice.txt", b"attached twice")
+		self.assertEqual(first.file_url, second.file_url)
+		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		self.assertEqual(letter.attachment, second.file_url)
+
+	def test_ampersand_in_a_plain_subject_stays(self):
+		email = make_email(attach=False, subject="Terms&regulations, Drawings&notes")
+		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		self.assertEqual(letter.subject, "Terms&regulations, Drawings&notes")
+
+	def test_amended_letter_shows_the_email(self):
+		email = make_email(attach=False)
+		first = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		first.submit()
+		first.cancel()
+		amended = frappe.copy_doc(first, ignore_no_copy=False)
+		amended.update({"amended_from": first.name, "communication": email.name, "docstatus": 0})
+		amended.insert()
+		self.assertEqual(amended.communication, email.name)
+		links = frappe.get_doc("Communication", email.name).timeline_links
+		self.assertIn(("Incoming Letter", amended.name), {(l.link_doctype, l.link_name) for l in links})
 
 	def test_long_subject_with_html_is_cut_as_plain_text(self):
 		email = make_email(attach=False, subject="<b>" + "A & B " * 30 + "</b>")

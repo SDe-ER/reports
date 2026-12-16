@@ -72,9 +72,18 @@ def sanitize_text(value: str | None) -> str | None:
 	return value
 
 
+def unescape(value: str) -> str:
+	"""Entities as Frappe writes them, with their semicolon: "Terms&regulations" is not "Terms®ulations"."""
+	return re.sub(
+		r"&(?:#\d{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});",
+		lambda m: html.unescape(m[0]),
+		value,
+	)
+
+
 def plain_text(value: str | None, length: int) -> str:
 	"""The words of a text without its HTML, cut to the length of a field."""
-	text = html.unescape(re.sub(TAG_START + r"[^>]*>", "", value or ""))
+	text = unescape(re.sub(TAG_START + r"[^>]*>", "", value or ""))
 	return re.sub(r"<+(?=[A-Za-z/!?])", "", text).strip()[:length].strip()
 
 
@@ -82,7 +91,7 @@ def text_to_html(value: str | None) -> str | None:
 	"""A text without HTML keeps its lines in a Text Editor field."""
 	if not value or re.search(TAG_START, value):
 		return value
-	lines = [line.strip() for line in html.unescape(value).splitlines()]
+	lines = [line.strip() for line in unescape(value).splitlines()]
 	return "".join(f"<p>{escape_html(line)}</p>" for line in lines if line)
 
 

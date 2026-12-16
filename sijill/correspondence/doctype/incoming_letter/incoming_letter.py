@@ -20,6 +20,18 @@ class IncomingLetter(Document):
 		):
 			self.communication = None
 
+	def after_insert(self):
+		"""The email of an amended letter shows on the new letter too. Only the email of the letter it amends, which
+		the user may read: the timeline shows the whole email."""
+		if not (self.amended_from and self.communication):
+			return
+		if self.communication == frappe.db.get_value(
+			"Incoming Letter", self.amended_from, "communication"
+		) and frappe.has_permission("Incoming Letter", "read", self.amended_from):
+			from sijill.correspondence.incoming_email import add_to_timeline
+
+			add_to_timeline(frappe.get_doc("Communication", self.communication), self.name)
+
 	def validate(self):
 		sanitize_fields(self)
 		set_company(self)

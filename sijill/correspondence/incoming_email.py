@@ -14,7 +14,7 @@ import re
 
 import frappe
 from frappe import _
-from frappe.core.doctype.file.utils import extract_images_from_doc
+from frappe.core.doctype.file.utils import extract_images_from_html
 from frappe.utils import escape_html, getdate
 
 from sijill.correspondence.attachments import (
@@ -38,9 +38,10 @@ def clean_received_email(doc, method=None):
 
 
 def extract_images(doc):
-	"""An embedded image is still a data: URL, which the sanitiser drops: save it as a file first, as Frappe does."""
+	"""An embedded image is still a data: URL, which the sanitiser drops: save it as a file first, as Frappe does.
+	Frappe makes it public for a Communication; an image a company received may be a scan, so it is private here."""
 	if doc.content:
-		extract_images_from_doc(doc, "content")
+		doc.content = extract_images_from_html(doc, doc.content, is_private=True)
 		if "/files/" in doc.content:
 			mark_files_of_text(doc, "content")
 
@@ -74,6 +75,7 @@ def make_incoming_letter(communication: str) -> str:
 		"Incoming Letter", {"communication": email.name, "docstatus": ("<", 2)}, "name", for_update=True
 	)
 	if existing:
+		frappe.has_permission("Incoming Letter", "read", existing, throw=True)
 		return existing
 
 	# also for an email that was stored before this version
@@ -114,15 +116,19 @@ def open_images_to_letter_readers(email):
 	"""Frappe's image address names the email's own File row, which only the mailbox's users may open. Without it
 	Frappe looks for any copy the reader may open, such as the one on the letter."""
 	email.content = re.sub(
-		r"(/private/files/[^\s\"'<>?]+)\?fid=[0-9A-Za-z]+(?![\w-])", r"\1", email.content or ""
+		r"(/private/files/[^\s\"'<>?/]+)\?fid=[0-9A-Za-z]+(?![\w-])", r"\1", email.content or ""
 	)
 
 
 def link_email(email, letter: str):
 	"""Show the email on the letter's timeline. Only the link row and the cleaned text are written."""
+	add_to_timeline(email, letter)
+	frappe.db.set_value("Communication", email.name, {field: email.get(field) for field in SHOWN_FIELDS})
+
+
+def add_to_timeline(email, letter: str):
 	email.add_link("Incoming Letter", letter)
 	email.timeline_links[-1].db_insert()
-	frappe.db.set_value("Communication", email.name, {field: email.get(field) for field in SHOWN_FIELDS})
 
 
 def find_party(sender: str | None) -> tuple[str | None, str | None]:
