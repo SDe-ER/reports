@@ -673,5 +673,5 @@ class TestIncomingEmail(ERPNextTestSuite):
 		frappe.delete_doc("Communication", email.name, ignore_permissions=True)
 		self.assertFalse(frappe.db.get_value("Incoming Letter", letter.name, "communication"))
 
-	def test_button_is_on_the_email_form(self):
-		self.assertEqual(hooks.doctype_js["Communication"], "public/js/communication.js")
+	def test_email_form_has_no_letter_button(self):
+		self.assertNotIn("Communication", hooks.doctype_js)

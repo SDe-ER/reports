@@ -8,6 +8,7 @@ from pathlib import Path
 
 import frappe
 
+from sijill import hooks
 from sijill.utils import has_app_permission
 
 
@@ -80,7 +81,7 @@ class TestNavigation(unittest.TestCase):
 		self.assertNotIn(("DocType", "Communication"), links)
 
 	def test_no_email_buttons_on_the_letter_screens(self):
-		self.assertNotIn("Communication", frappe.get_hooks("doctype_js") or {})
+		self.assertNotIn("Communication", hooks.doctype_js)
 		script = Path(
 			frappe.get_app_path(
 				"sijill", "correspondence", "doctype", "outgoing_letter", "outgoing_letter.js"
