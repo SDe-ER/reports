@@ -77,7 +77,10 @@ doc_events = {
 	"Communication": {
 		"validate": "sijill.correspondence.incoming_email.clean_received_email",
 		"after_insert": "sijill.correspondence.email.on_communication",
-		"on_trash": "sijill.correspondence.email.on_communication_deleted",
+		"on_trash": [
+			"sijill.correspondence.email.on_communication_deleted",
+			"sijill.correspondence.incoming_email.on_email_deleted",
+		],
 	},
 }
 

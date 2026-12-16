@@ -5,11 +5,13 @@
 
 import html
 import re
+from html.entities import html5
 
 import frappe
 from frappe import _
 from frappe.core.doctype.file.utils import extract_images_from_doc
 from frappe.utils import escape_html, flt, fmt_money, formatdate, sanitize_html
+from frappe.utils.html_utils import acceptable_elements
 
 PARTY_NAME_FIELD = {
 	"Customer": "customer_name",
@@ -63,28 +65,42 @@ FILE_URL_PREFIXES = ("/files/", "/private/files/", "/api/method/", "http://", "h
 
 
 TAG_START = r"<(?=[A-Za-z/!?])"
+HTML_ELEMENTS = acceptable_elements | {"html", "head", "body", "meta", "title", "style", "script", "svg"}
 
 
-def sanitize_text(value: str | None) -> str | None:
-	"""Clean a text that holds HTML. A plain text stays as it is ("Pipes < 50 mm & fittings")."""
-	if value and re.search(TAG_START, value):
+def has_html(value: str) -> bool:
+	"""Whether a text holds an HTML element. "<DN50 and >DN80" and "<name@example.com>" are not one."""
+	return any(name.lower() in HTML_ELEMENTS for name in re.findall(r"</?([A-Za-z][\w-]*)(?=[\s/>])", value))
+
+
+def sanitize_text(value: str | None, less_than: str = "< ") -> str | None:
+	"""Clean a text that may hold HTML, and keep every word of one that does not: in "Pipes <DN50 rejected" the "<"
+	is a sign and not a tag, as is one that nothing closes at the end of an HTML text. It is written as `less_than`,
+	which no browser reads as a tag: "< " in a one-line field, "&lt;" in a field that holds HTML."""
+	if not value:
+		return value
+	end = value.rfind(">") + 1 if has_html(value) else 0
+	value = value[:end] + re.sub(TAG_START, less_than, value[end:])
+	if re.search(TAG_START, value):
 		return sanitize_html(value, always_sanitize=True)
 	return value
 
 
 def unescape(value: str) -> str:
-	"""Entities as Frappe writes them, with their semicolon: "Terms&regulations" is not "Terms®ulations"."""
-	return re.sub(
-		r"&(?:#\d{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});",
-		lambda m: html.unescape(m[0]),
-		value,
-	)
+	"""Entities as Frappe writes them. "Terms&regulations;" is not "Terms®ulations;": Python also decodes the start of
+	a word, so only a whole name counts."""
+
+	def decode(match):
+		name = match[1]
+		return html.unescape(match[0]) if name[0] == "#" or f"{name};" in html5 else match[0]
+
+	return re.sub(r"&(#\d{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});", decode, value)
 
 
 def plain_text(value: str | None, length: int) -> str:
 	"""The words of a text without its HTML, cut to the length of a field."""
 	text = unescape(re.sub(TAG_START + r"[^>]*>", "", value or ""))
-	return re.sub(r"<+(?=[A-Za-z/!?])", "", text).strip()[:length].strip()
+	return re.sub(TAG_START, "< ", text).strip()[:length].strip()
 
 
 def text_to_html(value: str | None) -> str | None:

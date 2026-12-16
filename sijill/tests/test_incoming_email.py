@@ -310,14 +310,23 @@ class TestIncomingEmail(ERPNextTestSuite):
 
 	def test_link_to_a_file_still_opens_the_same_address(self):
 		email = make_email(attach=False)
-		file = attach_file(email, None, None, file_url="https://files.example.com/Owner's copy.pdf")
-		self.assertEqual(file.file_url, "https://files.example.com/Owner%27s copy.pdf")
+		file = attach_file(email, None, None, file_url='https://files.example.com/Plan "B".pdf')
+		self.assertEqual(file.file_url, "https://files.example.com/Plan %22B%22.pdf")
+		letter = make_incoming_letter(email.name)
+		copy = frappe.db.get_value(
+			"File", {"attached_to_doctype": "Incoming Letter", "attached_to_name": letter}, "file_url"
+		)
+		self.assertEqual(copy, file.file_url)
+
+	def test_apostrophe_in_a_received_file_name_stays(self):
+		file = attach_file(make_email(attach=False), "Owner's plan.txt", b"received with an apostrophe")
+		self.assertIn("Owner's plan", file.file_url)
 
 	def test_long_names_fit_on_disk(self):
 		old = frappe.get_doc(
 			{
 				"doctype": "File",
-				"file_name": "'" + "ح" * 120 + ".txt",
+				"file_name": '"' + "ح" * 120 + ".txt",
 				"content": b"long name",
 				"is_private": 1,
 			}
@@ -463,6 +472,173 @@ class TestIncomingEmail(ERPNextTestSuite):
 		amended.insert()
 		self.assertFalse(amended.communication)
 		self.assertEqual(make_incoming_letter(email.name), second)
+
+	def test_less_than_sign_before_a_word_keeps_the_text(self):
+		"""Nothing closes the "<", or a later ">" does: neither makes it HTML."""
+		for text in (
+			"Pipes <DN50 rejected, replace by Sunday",
+			"Pipes <DN50 rejected, >DN80 accepted",
+			"Write to <site.office@example.com> by Sunday",
+		):
+			kept = text.replace("<", "< ")
+			for stored_before in (False, True):
+				with self.subTest(text=text, stored_before=stored_before):
+					email = make_email(attach=False, subject=text, content=text, sender_full_name=text)
+					if stored_before:
+						frappe.db.set_value(
+							"Communication",
+							email.name,
+							{"subject": text, "content": text, "sender_full_name": text},
+						)
+					else:
+						self.assertEqual(email.subject, kept)
+						self.assertEqual(email.sender_full_name, kept)
+						self.assertEqual(email.content, text.replace("<", "&lt;"))
+					letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+					email.reload()
+					self.assertEqual(email.subject, kept)
+					self.assertEqual(email.content, text.replace("<", "&lt;"))
+					self.assertEqual(letter.subject, kept)
+					self.assertEqual(letter.party_name, kept)
+					self.assertEqual(
+						frappe.utils.strip_html(letter.summary).strip(), email.content.replace(">", "&gt;")
+					)
+
+	def test_less_than_sign_at_the_end_of_an_html_text_keeps_the_text(self):
+		text = "<p>Dear Sirs</p>Pipes <DN50 rejected, replace by Sunday"
+		email = make_email(attach=False, content=text)
+		self.assertEqual(email.content, "<p>Dear Sirs</p>Pipes &lt;DN50 rejected, replace by Sunday")
+		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		self.assertIn("rejected, replace by Sunday", letter.summary)
+
+	def test_text_that_is_kept_holds_no_tag(self):
+		for text in ("a <b", "a <unknown x='1'>", "<!-- a", "</a", "<p>ok</p><img src=x onerror=void(0) "):
+			for less_than in ("< ", "&lt;"):
+				with self.subTest(text=text, less_than=less_than):
+					cleaned = sanitize_text(text, less_than)
+					self.assertNotRegex(cleaned.replace("<p>ok</p>", ""), r"<[A-Za-z/!?]")
+					self.assertEqual(sanitize_text(cleaned, less_than), cleaned)
+
+	def test_letter_cannot_take_an_email_its_user_may_not_read(self):
+		"""The field is read-only on the form only: the API can fill it in."""
+		email = make_email(attach=False)
+		make_user(USER, "Correspondence User")
+		values = {
+			"doctype": "Incoming Letter",
+			"company": COMPANY,
+			"party_name": "Client Projects Office",
+			"subject": "A letter",
+			"received_on": "2026-12-10",
+		}
+		with self.set_user(USER):
+			self.assertRaises(
+				frappe.PermissionError, frappe.get_doc({**values, "communication": email.name}).insert
+			)
+			letter = frappe.get_doc(values).insert()
+			letter.communication = email.name
+			self.assertRaises(frappe.PermissionError, letter.save)
+
+	def test_amending_does_not_open_an_email_that_was_never_registered(self):
+		email = make_email(attach=False)
+		letter = frappe.get_doc(
+			{
+				"doctype": "Incoming Letter",
+				"company": COMPANY,
+				"party_name": "Client Projects Office",
+				"subject": "A letter",
+				"received_on": "2026-12-10",
+			}
+		).insert()
+		letter.submit()
+		letter.cancel()
+		# a letter written before the check existed
+		frappe.db.set_value("Incoming Letter", letter.name, "communication", email.name)
+		letter.reload()
+		amended = frappe.copy_doc(letter, ignore_no_copy=False)
+		amended.update({"amended_from": letter.name, "communication": email.name, "docstatus": 0})
+		amended.insert()
+		links = frappe.get_doc("Communication", email.name).timeline_links
+		self.assertNotIn("Incoming Letter", {l.link_doctype for l in links})
+
+		make_user(USER, "Correspondence User")
+		amended.delete()
+		with self.set_user(USER):
+			again = frappe.copy_doc(letter, ignore_no_copy=False)
+			again.update({"amended_from": letter.name, "communication": email.name, "docstatus": 0})
+			self.assertRaises(frappe.PermissionError, again.insert)
+
+	def test_letter_user_amends_a_registered_email(self):
+		"""The user reads the letter but not the mailbox, and the amended letter keeps its email."""
+		email = make_email(attach=False)
+		first = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		first.submit()
+		first.cancel()
+		make_user(USER, "Correspondence User")
+		with self.set_user(USER):
+			amended = frappe.copy_doc(first, ignore_no_copy=False)
+			amended.update({"amended_from": first.name, "communication": email.name, "docstatus": 0})
+			amended.insert()
+		self.assertEqual(amended.communication, email.name)
+		links = frappe.get_doc("Communication", email.name).timeline_links
+		self.assertIn(("Incoming Letter", amended.name), {(l.link_doctype, l.link_name) for l in links})
+
+	def test_registration_starts_again_after_a_deadlock(self):
+		module = "sijill.correspondence.incoming_email."
+		with (
+			patch(module + "register_email", side_effect=[frappe.QueryDeadlockError, "IN-1"]) as register,
+			patch.object(frappe.db, "rollback") as rollback,
+		):
+			self.assertEqual(make_incoming_letter("an email"), "IN-1")
+		self.assertEqual(register.call_count, 2)
+		rollback.assert_called_once_with()
+
+	def test_image_both_shown_and_attached_is_the_scanned_letter(self):
+		email = make_email(attach=False)
+		shown = attach_file(email, "scan.txt", b"shown and attached")
+		attached = attach_file(email, "scan.txt", b"shown and attached")
+		self.assertEqual(shown.file_url, attached.file_url)
+		frappe.db.set_value(
+			"Communication", email.name, "content", f'<p>ok</p><img src="{shown.unique_url}">'
+		)
+		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		self.assertEqual(letter.attachment, attached.file_url)
+
+	def test_other_kinds_of_files_are_never_the_scanned_letter(self):
+		email = make_email(attach=False)
+		attach_file(email, None, None, file_url="https://files.example.com/invite.ics")
+		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		self.assertFalse(letter.attachment)
+
+	def test_address_with_a_query_is_still_a_document(self):
+		email = make_email(attach=False)
+		pdf = attach_file(email, None, None, file_url="https://files.example.com/letter.pdf?v=1.2#page")
+		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		self.assertEqual(letter.attachment, pdf.file_url)
+
+	def test_half_an_entity_is_not_decoded(self):
+		email = make_email(attach=False, subject="Terms&regulations; &amp; Drawings")
+		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		self.assertEqual(letter.subject, "Terms&regulations; & Drawings")
+
+	def test_making_a_file_public_keeps_plain_addresses_on_the_email(self):
+		other = frappe.get_doc(
+			{"doctype": "File", "file_name": 'Shared "x".txt', "content": b"shared bytes", "is_private": 1}
+		).insert(ignore_permissions=True)
+		file = attach_file(make_email(attach=False), "shared.txt", b"shared bytes")
+		other.is_private = 0
+		other.save(ignore_permissions=True)
+		file.reload()
+		self.assertNotIn('"', file.file_url)
+		self.assertTrue(file.file_url.startswith("/files/"))
+		self.assertTrue(file.exists_on_disk())
+
+	def test_deleted_email_leaves_the_cancelled_letter(self):
+		email = make_email(attach=False)
+		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+		letter.submit()
+		letter.cancel()
+		frappe.delete_doc("Communication", email.name, ignore_permissions=True)
+		self.assertFalse(frappe.db.get_value("Incoming Letter", letter.name, "communication"))
 
 	def test_button_is_on_the_email_form(self):
 		self.assertEqual(hooks.doctype_js["Communication"], "public/js/communication.js")

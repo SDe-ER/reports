@@ -22,8 +22,11 @@ All notable changes to Sijill are recorded here. The format follows
   first document or image, becomes the Scanned Letter; images inside the text do not. Company and From stay empty for
   the user to fill in when the email and the defaults do not give them.
 - The text of received emails is always cleaned, and their files get plain file names, when they are stored and when they
-  are registered. A file that cannot be copied to the letter is named in a message and does not stop the registration.
-- Incoming Letter: read-only field Source Email (link to the Communication).
+  are registered. A "<" that is not HTML, as in "Pipes <DN50", stays with the words after it. A file that cannot be copied to the letter is named in a message and does not stop the registration.
+- Images embedded in the text of a received email are saved as private files, so a person who may not read the email does
+  not see them on another document's timeline.
+- Incoming Letter: read-only field Source Email (link to the Communication). A letter takes only an email that the user
+  may read, or the registered email of the letter it amends.
 
 ## [0.2.0] - 2026-12-15
 

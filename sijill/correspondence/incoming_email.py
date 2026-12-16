@@ -35,6 +35,12 @@ def clean_received_email(doc, method=None):
 		return
 	extract_images(doc)
 	clean_shown_fields(doc)
+	if "data:" in (doc.content or ""):
+		# an address that the cleaning wrote in its usual form: Frappe would save it as a public file
+		extract_images(doc)
+		clean_shown_fields(doc)
+	if "/files/" in (doc.content or ""):
+		mark_files_of_text(doc)
 
 
 def extract_images(doc):
@@ -42,14 +48,13 @@ def extract_images(doc):
 	Frappe makes it public for a Communication; an image a company received may be a scan, so it is private here."""
 	if doc.content:
 		doc.content = extract_images_from_html(doc, doc.content, is_private=True)
-		if "/files/" in doc.content:
-			mark_files_of_text(doc, "content")
 
 
 def clean_shown_fields(doc):
 	"""Always the last step: nothing may change these texts after it."""
-	for field in SHOWN_FIELDS:
-		doc.set(field, sanitize_text(doc.get(field)))
+	doc.subject = sanitize_text(doc.subject)
+	doc.sender_full_name = sanitize_text(doc.sender_full_name)
+	doc.content = sanitize_text(doc.content, less_than="&lt;")
 	if not doc.subject:
 		doc.subject = "No Subject"  # as Frappe names an email without one; the field is required
 	if not doc.sender_full_name:
@@ -59,6 +64,15 @@ def clean_shown_fields(doc):
 @frappe.whitelist(methods=["POST"])
 def make_incoming_letter(communication: str) -> str:
 	"""Return the draft Incoming Letter made from a received email, or the letter already made from it."""
+	try:
+		return register_email(communication)
+	except frappe.QueryDeadlockError:
+		# two users registered two emails at the same moment, and the database stopped one of them: start again
+		frappe.db.rollback()
+		return register_email(communication)
+
+
+def register_email(communication: str) -> str:
 	frappe.has_permission("Incoming Letter", "create", throw=True)
 	email = frappe.get_doc("Communication", communication)
 	email.check_permission("read")
@@ -157,3 +171,25 @@ def find_party(sender: str | None) -> tuple[str | None, str | None]:
 		if frappe.has_permission(party_type, "read", party):
 			return party_type, party
 	return None, None
+
+
+def is_on_timeline(email: str, letter: str) -> bool:
+	"""Whether this email was registered as this letter. The letter's own field is no proof: anyone who may write the
+	letter can fill it in through the API."""
+	return bool(
+		frappe.db.exists(
+			"Communication Link",
+			{
+				"parenttype": "Communication",
+				"parent": email,
+				"link_doctype": "Incoming Letter",
+				"link_name": letter,
+			},
+		)
+	)
+
+
+def on_email_deleted(doc, method=None):
+	"""Communication on_trash: a cancelled letter does not keep its email from being deleted, and an amendment of it
+	must not name an email that is gone."""
+	frappe.db.set_value("Incoming Letter", {"communication": doc.name, "docstatus": 2}, "communication", None)

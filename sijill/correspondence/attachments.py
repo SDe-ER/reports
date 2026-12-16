@@ -22,7 +22,7 @@ LETTER_KINDS = (
 	(".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff", ".heic"),
 )
 COPY_ERRORS = (frappe.ValidationError, frappe.PermissionError, OSError)
-NOT_PLAIN = re.compile(r"[<>\"'`\x00-\x1f]")
+NOT_PLAIN = re.compile(r"[<>\"\x00-\x1f]")
 
 
 def plain_name(name: str) -> str:
@@ -30,74 +30,92 @@ def plain_name(name: str) -> str:
 
 
 class EmailFile(Document):
-	"""Extends File (hooks: extend_doctype_class). Only the files of a received email are treated."""
+	"""Extends File (hooks: extend_doctype_class). Only the files of an email are treated."""
 
 	def before_insert(self):
-		# an image embedded in the text is saved before the email itself, so "not found" counts as received
-		received = self.attached_to_doctype == "Communication" and (
-			frappe.db.get_value("Communication", self.attached_to_name, "sent_or_received") != "Sent"
-		)
-		if received and self.file_name:
+		of_email = self.attached_to_doctype == "Communication"
+		if of_email and self.file_name:
 			self.file_name = plain_name(self.file_name)
 		super().before_insert()
 		# Frappe stores the same bytes once, so the address may be that of an older file
-		if received:
+		if of_email:
 			give_plain_address(self)
+
+	def handle_is_private_changed(self):
+		"""Frappe then gives every row with the same bytes the address of this one."""
+		super().handle_is_private_changed()
+		if self.attached_to_doctype == "Communication":
+			give_plain_address(self)
+		if self.content_hash:
+			for name in frappe.get_all(
+				"File",
+				filters={
+					"content_hash": self.content_hash,
+					"attached_to_doctype": "Communication",
+					"name": ("!=", self.name),
+				},
+				pluck="name",
+			):
+				save_plain_address(name)
 
 
 def give_plain_address(file) -> bool:
 	"""Give this File row a plain name, and an address without special characters: a copy of a file on disk, because
-	other rows may use the old one, or the same link with those characters encoded. Returns whether it changed."""
+	other rows may use the old one. An address without a file here (a link, or a file that is missing) only gets those
+	characters encoded, so it still says where the file is. Returns whether the row changed."""
 	changed = bool(NOT_PLAIN.search(file.file_name or ""))
 	if changed:
 		file.file_name = plain_name(file.file_name)
 	if not NOT_PLAIN.search(file.file_url or ""):
 		return changed
-	if file.is_remote_file:
-		file.file_url = NOT_PLAIN.sub(lambda match: quote(match[0], safe=""), file.file_url)
+	if file.is_remote_file or not file.exists_on_disk():
+		file.file_url = NOT_PLAIN.sub(lambda match: quote(match[0]), file.file_url)
 		return True
-	source = file.get_full_path() if file.exists_on_disk() else None
-	if source and (known := find_plain_copy(file)):
+	folder, name = file.file_url.rsplit("/", 1)
+	if known := find_plain_copy(file, folder):
 		file.file_url = known
 		return True
-	folder, name = plain_name(file.file_url).rsplit("/", 1)
-	stem, extension = os.path.splitext(name)
+	source = file.get_full_path()
+	stem, extension = os.path.splitext(plain_name(name))
 	stem = stem.encode()[:MAX_STEM_BYTES].decode(errors="ignore")
 	file.file_url = f"{folder}/{frappe.generate_hash(length=6)}_{stem}{extension[:20]}"
-	if source:
-		target = file.get_full_path()
-		shutil.copyfile(source, target)
-		frappe.db.after_rollback.add(lambda: Path(target).unlink(missing_ok=True))
+	target = file.get_full_path()
+	shutil.copyfile(source, target)
+	frappe.db.after_rollback.add(lambda: Path(target).unlink(missing_ok=True))
 	return True
 
 
-def find_plain_copy(file) -> str | None:
-	"""The address of the same bytes under a plain name, such as a signature's logo that came before."""
+def save_plain_address(name: str):
+	file = frappe.get_doc("File", name)
+	if give_plain_address(file):
+		frappe.db.set_value("File", name, {"file_url": file.file_url, "file_name": file.file_name})
+	return file
+
+
+def find_plain_copy(file, folder: str) -> str | None:
+	"""The address of the same bytes in this folder under a plain name, such as a signature's logo that came before."""
 	if not file.content_hash:
 		return None
-	for name in frappe.get_all(
-		"File", filters={"content_hash": file.content_hash, "is_private": file.is_private}, pluck="name"
-	):
+	for name in frappe.get_all("File", filters={"content_hash": file.content_hash}, pluck="name"):
 		other = frappe.get_doc("File", name)
-		if other.file_url and not NOT_PLAIN.search(other.file_url) and other.exists_on_disk():
-			return other.file_url
+		address = other.file_url or ""
+		if address.rsplit("/", 1)[0] == folder and not NOT_PLAIN.search(address) and other.exists_on_disk():
+			return address
 	return None
 
 
 def get_email_files(email) -> list:
-	"""The files of an email, all with plain names; the email's text follows the names that changed."""
+	"""The files of an email, all with plain names; the email's text follows the addresses that changed."""
 	files = []
-	for name in frappe.get_all(
+	for row in frappe.get_all(
 		"File",
 		filters={"attached_to_doctype": "Communication", "attached_to_name": email.name, "is_folder": 0},
+		fields=["name", "file_url"],
 		order_by="creation asc",
-		pluck="name",
 	):
-		file = frappe.get_doc("File", name)
-		old = file.file_url
-		if give_plain_address(file):
-			frappe.db.set_value("File", name, {"file_url": file.file_url, "file_name": file.file_name})
-			for address in {quote(old), html.escape(old), old} if old != file.file_url else ():
+		file = save_plain_address(row.name)
+		if file.file_url != row.file_url:
+			for address in (quote(row.file_url), html.escape(row.file_url), row.file_url):
 				email.content = (email.content or "").replace(address, quote(file.file_url))
 		files.append(file)
 	return files
@@ -109,30 +127,47 @@ def get_shown_images(content: str | None) -> set[str]:
 	return {unquote((image.get("src") or "").split("?")[0]) for image in images}
 
 
-def mark_files_of_text(doc, fieldname: str):
+def split_files(files: list, content: str | None) -> tuple[list, list]:
+	"""The files the text shows, and the attached ones. The same image may be both shown and attached: one row of an
+	address is the shown one, the others are attachments."""
+	shown = [f for f in files if f.attached_to_field == "content"]
+	still_shown = get_shown_images(content) - {f.file_url for f in shown}
+	attached = []
+	for file in files:
+		if file in shown:
+			continue
+		if file.file_url in still_shown:
+			still_shown.remove(file.file_url)
+			shown.append(file)
+		else:
+			attached.append(file)
+	return shown, attached
+
+
+def mark_files_of_text(email):
 	"""Frappe writes an email's text again after it saved the images embedded in it, and the text then no longer
 	names them. Keep on each File that it came from the text."""
-	shown = get_shown_images(doc.get(fieldname))
-	for file in frappe.get_all(
+	files = frappe.get_all(
 		"File",
-		filters={"attached_to_doctype": doc.doctype, "attached_to_name": doc.name},
+		filters={"attached_to_doctype": "Communication", "attached_to_name": email.name},
 		fields=["name", "file_url", "attached_to_field"],
-	):
-		if not file.attached_to_field and file.file_url in shown:
-			frappe.db.set_value("File", file.name, "attached_to_field", fieldname, update_modified=False)
+		order_by="creation asc",
+	)
+	for file in split_files(files, email.content)[0]:
+		if not file.attached_to_field:
+			frappe.db.set_value("File", file.name, "attached_to_field", "content", update_modified=False)
 
 
 def find_scanned_letter(files: list, content: str | None):
-	"""The file that is the letter: a PDF first, then another document, then an image, then anything else. An image
-	shown inside the text is not the letter."""
-	shown = get_shown_images(content)
-	attached = [f for f in files if f.attached_to_field != "content" and f.file_url not in shown]
+	"""The file that is the letter: a PDF first, then another document, then an image. An image shown inside the text
+	is not the letter, and neither is a file of another kind, such as a digital signature or an invitation."""
 
-	def order(file):
-		extension = os.path.splitext(file.file_url.lower())[1]
-		return next((i for i, kind in enumerate(LETTER_KINDS) if extension in kind), len(LETTER_KINDS))
+	def kind(file):
+		extension = os.path.splitext(re.split(r"[?#]", file.file_url.lower())[0])[1]
+		return next((i for i, kind in enumerate(LETTER_KINDS) if extension in kind), None)
 
-	return min(attached, key=order, default=None)
+	letters = [f for f in split_files(files, content)[1] if kind(f) is not None]
+	return min(letters, key=kind, default=None)
 
 
 def copy_files_to_letter(files: list, letter, scanned_letter=None) -> list[str]:
@@ -146,7 +181,7 @@ def copy_files_to_letter(files: list, letter, scanned_letter=None) -> list[str]:
 		messages = len(frappe.local.message_log)
 		frappe.db.savepoint("copy_email_file")
 		try:
-			file.create_attachment_copy(
+			copy = file.create_attachment_copy(
 				letter.doctype, letter.name, "attachment" if file is scanned_letter else None
 			)
 		except COPY_ERRORS:
@@ -155,6 +190,8 @@ def copy_files_to_letter(files: list, letter, scanned_letter=None) -> list[str]:
 			not_copied.append(file.file_name or file.file_url)
 			continue
 		copied.add(file.file_url)
+		if copy.file_url != file.file_url:  # Frappe decodes the address of a new File
+			copy.db_set("file_url", file.file_url, update_modified=False)
 		if file is scanned_letter:
 			letter.db_set("attachment", file.file_url, update_modified=False)
 	return not_copied

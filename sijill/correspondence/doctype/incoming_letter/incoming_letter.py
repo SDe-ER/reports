@@ -6,6 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 
+from sijill.correspondence.incoming_email import add_to_timeline, is_on_timeline
 from sijill.correspondence.utils import sanitize_fields, set_company, validate_party
 
 
@@ -21,18 +22,32 @@ class IncomingLetter(Document):
 			self.communication = None
 
 	def after_insert(self):
-		"""The email of an amended letter shows on the new letter too. Only the email of the letter it amends, which
-		the user may read: the timeline shows the whole email."""
-		if not (self.amended_from and self.communication):
-			return
-		if self.communication == frappe.db.get_value(
-			"Incoming Letter", self.amended_from, "communication"
-		) and frappe.has_permission("Incoming Letter", "read", self.amended_from):
-			from sijill.correspondence.incoming_email import add_to_timeline
-
+		"""The email of the letter this one amends shows on this letter's timeline too."""
+		if self.amended_from and self.communication and self.may_take_email_of_amended_letter():
 			add_to_timeline(frappe.get_doc("Communication", self.communication), self.name)
 
+	def may_take_email_of_amended_letter(self):
+		return is_on_timeline(self.communication, self.amended_from) and frappe.has_permission(
+			"Incoming Letter", "read", self.amended_from
+		)
+
+	def validate_communication(self):
+		"""The timeline shows the whole email, so a letter takes only an email the user may read, or the one of the
+		letter it amends."""
+		if not self.communication or not self.has_value_changed("communication"):
+			return
+		if self.amended_from and self.may_take_email_of_amended_letter():
+			return
+		if not frappe.has_permission("Communication", "read", self.communication):
+			frappe.throw(
+				_("{0} {1} does not exist or you do not have access to it.").format(
+					_("Communication"), self.communication
+				),
+				frappe.PermissionError,
+			)
+
 	def validate(self):
+		self.validate_communication()
 		sanitize_fields(self)
 		set_company(self)
 		validate_party(self)
