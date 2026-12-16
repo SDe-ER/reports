@@ -603,6 +603,39 @@ class TestIncomingEmail(ERPNextTestSuite):
 		letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
 		self.assertEqual(letter.attachment, attached.file_url)
 
+	def test_same_logo_shown_twice_is_not_the_scanned_letter(self):
+		for named in (True, False):
+			with self.subTest(named=named):
+				email = make_email(attach=False)
+				logos = [attach_file(email, f"image00{i}.txt", b"the same logo twice") for i in (1, 2)]
+				self.assertEqual(logos[0].file_url, logos[1].file_url)
+				images = "".join(f'<img src="{f.unique_url if named else f.file_url}">' for f in logos)
+				frappe.db.set_value("Communication", email.name, "content", f"<p>ok</p>{images}")
+				letter = frappe.get_doc("Incoming Letter", make_incoming_letter(email.name))
+				self.assertFalse(letter.attachment)
+
+	def test_encoded_link_is_not_encoded_again_in_the_text(self):
+		email = make_email(attach=False)
+		file = attach_file(email, None, None, file_url="https://files.example.com/Plan.pdf")
+		old = "https://files.example.com/Plan <B>.pdf"
+		frappe.db.set_value("File", file.name, "file_url", old)
+		content = f'<p><a href="{frappe.utils.escape_html(old)}">Plan</a></p>'
+		frappe.db.set_value("Communication", email.name, "content", content)
+		make_incoming_letter(email.name)
+		email.reload()
+		self.assertIn("https://files.example.com/Plan %3CB%3E.pdf", email.content)
+
+	def test_no_embedded_image_is_left_for_a_public_file(self):
+		"""Frappe saves what is left after this hook as a public file."""
+		email = frappe.get_doc({"doctype": "Communication", "sent_or_received": "Received", "subject": "a"})
+		email.content = '<p>ok</p><img src="data:image/png;base64,AAAA">'
+		with (
+			patch("sijill.correspondence.incoming_email.extract_images"),
+			patch("sijill.correspondence.incoming_email.clean_shown_fields"),
+		):
+			clean_received_email(email)
+		self.assertNotRegex(email.content, r"src=.data:")
+
 	def test_other_kinds_of_files_are_never_the_scanned_letter(self):
 		email = make_email(attach=False)
 		attach_file(email, None, None, file_url="https://files.example.com/invite.ics")

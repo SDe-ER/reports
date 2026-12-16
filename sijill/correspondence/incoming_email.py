@@ -39,6 +39,8 @@ def clean_received_email(doc, method=None):
 		# an address that the cleaning wrote in its usual form: Frappe would save it as a public file
 		extract_images(doc)
 		clean_shown_fields(doc)
+		# still one left: no email program writes that, so Frappe gets no image to save
+		doc.content = re.sub(r"(src\s*=\s*[\"'])(?=data:)", r"\1#", doc.content or "", flags=re.IGNORECASE)
 	if "/files/" in (doc.content or ""):
 		mark_files_of_text(doc)
 
@@ -95,6 +97,8 @@ def register_email(communication: str) -> str:
 	# also for an email that was stored before this version
 	extract_images(email)
 	files = get_email_files(email)
+	clean_shown_fields(email)
+	scanned_letter = find_scanned_letter(files, email.content)  # while the images still name their files
 	open_images_to_letter_readers(email)
 	clean_shown_fields(email)
 
@@ -114,7 +118,7 @@ def register_email(communication: str) -> str:
 	# Without a default company or a sender the draft still opens: the user fills the field in before saving it.
 	letter.insert(ignore_mandatory=True)
 
-	not_copied = copy_files_to_letter(files, letter, find_scanned_letter(files, email.content))
+	not_copied = copy_files_to_letter(files, letter, scanned_letter)
 	if not_copied:
 		frappe.msgprint(
 			_("These files of the email were not copied to the letter: {0}").format(
@@ -130,7 +134,7 @@ def open_images_to_letter_readers(email):
 	"""Frappe's image address names the email's own File row, which only the mailbox's users may open. Without it
 	Frappe looks for any copy the reader may open, such as the one on the letter."""
 	email.content = re.sub(
-		r"(/private/files/[^\s\"'<>?/]+)\?fid=[0-9A-Za-z]+(?![\w-])", r"\1", email.content or ""
+		r"(/private/files/[^\"<>?/]+)\?fid=[0-9A-Za-z]+(?![\w-])", r"\1", email.content or ""
 	)
 
 

@@ -44,6 +44,8 @@ class EmailFile(Document):
 	def handle_is_private_changed(self):
 		"""Frappe then gives every row with the same bytes the address of this one."""
 		super().handle_is_private_changed()
+		if self.is_remote_file or not NOT_PLAIN.search(self.file_url or ""):
+			return
 		if self.attached_to_doctype == "Communication":
 			give_plain_address(self)
 		if self.content_hash:
@@ -115,33 +117,44 @@ def get_email_files(email) -> list:
 	):
 		file = save_plain_address(row.name)
 		if file.file_url != row.file_url:
+			# the address of a link or a missing file is already encoded
+			encoded = file.is_remote_file or not file.exists_on_disk()
+			new = file.file_url if encoded else quote(file.file_url)
 			for address in (quote(row.file_url), html.escape(row.file_url), row.file_url):
-				email.content = (email.content or "").replace(address, quote(file.file_url))
+				email.content = (email.content or "").replace(address, new)
 		files.append(file)
 	return files
 
 
-def get_shown_images(content: str | None) -> set[str]:
-	"""The addresses of the images a text shows, such as the logo of a signature. A link to a file is not one."""
-	images = BeautifulSoup(content or "", "html.parser").find_all("img")
-	return {unquote((image.get("src") or "").split("?")[0]) for image in images}
+def get_shown_images(content: str | None) -> list[tuple[str, str | None]]:
+	"""The images a text shows, such as the logo of a signature: the address of each and the File row it names, if
+	any. A link to a file is not one."""
+	shown = []
+	for image in BeautifulSoup(content or "", "html.parser").find_all("img"):
+		address, _, query = (image.get("src") or "").partition("?")
+		row = re.search(r"\bfid=(\w+)", query)
+		shown.append((unquote(address), row[1] if row else None))
+	return shown
 
 
 def split_files(files: list, content: str | None) -> tuple[list, list]:
-	"""The files the text shows, and the attached ones. The same image may be both shown and attached: one row of an
-	address is the shown one, the others are attachments."""
+	"""The files the text shows, and the attached ones. Files with the same bytes have one address, so each image of
+	the text stands for one row: the one it names, or else the first one left with its address."""
 	shown = [f for f in files if f.attached_to_field == "content"]
-	still_shown = get_shown_images(content) - {f.file_url for f in shown}
-	attached = []
-	for file in files:
-		if file in shown:
-			continue
-		if file.file_url in still_shown:
-			still_shown.remove(file.file_url)
+	left = shown + [f for f in files if f not in shown]
+	by_address = []
+	for address, row in get_shown_images(content):
+		named = next((f for f in files if f.name == row), None)
+		if not named:
+			by_address.append(address)
+		elif named in left:
+			left.remove(named)
+			shown.append(named)
+	for address in by_address:
+		if file := next((f for f in left if f.file_url == address), None):
+			left.remove(file)
 			shown.append(file)
-		else:
-			attached.append(file)
-	return shown, attached
+	return shown, [f for f in files if f not in shown]
 
 
 def mark_files_of_text(email):
