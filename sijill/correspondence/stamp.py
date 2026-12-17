@@ -1,8 +1,8 @@
 # Copyright (c) 2026, SDCE and contributors
 # For license information, please see license.txt
 
-"""The company stamp on approved letters. The image is a private file of Correspondence Settings: the print holds its
-bytes (a data URI) and never its address. Whether a print carries the stamp is decided from the saved letter, because
+"""The company stamp on approved letters. The image is a private file of Correspondence Settings: the print holds
+a redrawn picture of it (a data URI), never the file or its address. Whether a print carries the stamp is decided from the saved letter, because
 Frappe's print page renders the copy of the letter that the browser sends."""
 
 import base64
@@ -26,6 +26,8 @@ STAMP_RANGES = {
 }
 IMAGE_SIGNATURES = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff"}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
+MAX_IMAGE_PIXELS = 25_000_000
+MAX_IMAGE_RATIO = 4
 PRINT_WIDTH_PX = 700  # 60 mm, the widest stamp, at about 300 dpi
 
 
@@ -42,7 +44,8 @@ def get_defaults() -> dict:
 	settings = frappe.get_cached_doc(SETTINGS)
 	values = {field: flt(settings.get(f"default_{field}")) for field in STAMP_RANGES}
 	# without a stamp image a letter does not ask for one: it would appear on the letter when the image is added later
-	return {"show_stamp": cint(settings.default_show_stamp and settings.company_stamp), **values}
+	show = settings.default_show_stamp and settings.company_stamp
+	return {"show_stamp": 1 if show else 0, **values}
 
 
 def set_placement(letter):
@@ -68,7 +71,11 @@ def make_print_image(content: bytes) -> bytes:
 	"""The stamp redrawn at the size of the print. The stored file itself never leaves the server."""
 	if not get_image_type(content):
 		raise ValueError("The company stamp is not a PNG or JPEG image")
-	image = ImageOps.exif_transpose(Image.open(io.BytesIO(content))).convert("RGBA")
+	image = Image.open(io.BytesIO(content))
+	# the header gives the size, before the pixels take memory
+	if image.width * image.height > MAX_IMAGE_PIXELS or max(image.size) > min(image.size) * MAX_IMAGE_RATIO:
+		raise ValueError("The company stamp has too many pixels or is too long")
+	image = ImageOps.exif_transpose(image).convert("RGBA")
 	# always another width, so the pixels are never those of the file
 	width = PRINT_WIDTH_PX - (image.width == PRINT_WIDTH_PX)
 	height = max(1, round(image.height * width / image.width))
@@ -82,13 +89,16 @@ def get_company_stamp() -> str:
 	file_url = frappe.get_cached_doc(SETTINGS).company_stamp
 	if not file_url:
 		return ""
+	messages = len(frappe.local.message_log)
 	try:
-		file = frappe.get_doc(
+		name = frappe.db.get_value(
 			"File", {"file_url": file_url, "attached_to_doctype": SETTINGS, "is_private": 1}
 		)
-		content = make_print_image(file.get_content())
+		content = make_print_image(frappe.get_doc("File", name).get_content())
 	except Exception:
-		# a letter still prints when the file is gone; a print is a GET request, which keeps nothing it inserts
+		# a letter still prints when the file is gone, and whoever prints it is not shown the file's address
+		del frappe.local.message_log[messages:]
+		# a print is a GET request, which keeps nothing it inserts
 		frappe.log_error(title="Company stamp cannot be read", defer_insert=True)
 		return ""
 	return f"data:image/png;base64,{base64.b64encode(content).decode()}"

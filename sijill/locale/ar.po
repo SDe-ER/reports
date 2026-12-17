@@ -1000,8 +1000,8 @@ msgstr "ارفع ختم الشركة كملف خاص."
 msgid "You are not allowed to place the stamp."
 msgstr "ليس لديك صلاحية وضع الختم."
 
-msgid "The company stamp must be a PNG or JPEG image."
-msgstr "يجب أن يكون ختم الشركة صورة PNG أو JPEG."
+msgid "The company stamp must be a PNG or JPEG image of a normal size and shape."
+msgstr "يجب أن يكون ختم الشركة صورة PNG أو JPEG بحجم وأبعاد عادية."
 
 msgid "The company stamp must be smaller than {0} MB."
 msgstr "يجب أن يكون حجم ملف ختم الشركة أقل من {0} ميجابايت."

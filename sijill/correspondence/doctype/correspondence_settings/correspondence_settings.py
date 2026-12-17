@@ -33,4 +33,4 @@ class CorrespondenceSettings(Document):
 		try:
 			make_print_image(content)
 		except Exception:
-			frappe.throw(_("The company stamp must be a PNG or JPEG image."))
+			frappe.throw(_("The company stamp must be a PNG or JPEG image of a normal size and shape."))

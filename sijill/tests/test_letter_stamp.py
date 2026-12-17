@@ -132,6 +132,10 @@ class TestLetterStamp(ERPNextTestSuite):
 			self.assertAlmostEqual(printed.width / printed.height, 2, delta=0.01)
 			self.assertEqual(printed.mode, "RGBA")
 		self.assertNotIn(base64.b64encode(self.image).decode(), print_letter(approve(make_letter())))
+		for size in ((1, 8000), (6000, 5000)):
+			stream = io.BytesIO()
+			Image.new("1", size).save(stream, "PNG")
+			self.assertRaises(ValueError, stamp.make_print_image, stream.getvalue())
 
 	# --- defaults and limits ------------------------------------------------------------------------------------------
 
@@ -336,6 +340,7 @@ class TestLetterStamp(ERPNextTestSuite):
 		frappe.db.delete("File", {"file_url": self.settings.company_stamp})
 		with patch.object(frappe, "log_error") as log_error:
 			self.assertNotIn('class="stamp', print_letter(letter))
+		self.assertNotIn(self.settings.company_stamp, frappe.as_json(frappe.local.message_log))
 		self.assertTrue(log_error.call_args.kwargs["defer_insert"])
 
 	def test_only_a_letter_being_printed_carries_the_stamp(self):
