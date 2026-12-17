@@ -314,7 +314,9 @@ class TestLetterStamp(ERPNextTestSuite):
 			(stamp.set_stamp_position, "POST"),
 			(stamp.get_stamp_preview, "GET"),
 		):
-			self.assertEqual(list(frappe.allowed_http_methods_for_whitelisted_func[method]), [verb])
+			# Frappe adds QUERY, another read method, to GET
+			allowed = set(frappe.allowed_http_methods_for_whitelisted_func[method])
+			self.assertEqual(allowed - {"QUERY"}, {verb})
 			self.assertNotIn(method, frappe.guest_methods)
 
 	# --- print --------------------------------------------------------------------------------------------------------
