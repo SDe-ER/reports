@@ -25,6 +25,8 @@ All notable changes to Sijill are recorded here. The format follows
 - An approved letter is always printed as it was saved. A changed copy sent to the print page is not printed.
 - A letter keeps its placement, not the image: replacing the image in the Settings changes the stamp on every letter that
   shows it. Letters written while there is no image do not ask for the stamp. One image serves the whole site.
+- A site that customised the permissions of Outgoing Letter (Role Permissions Manager) must add level 1 there: write
+  for the managers, read for Correspondence Users.
 - Letters from before 0.3.2 carry no stamp and print as before, until a manager places the stamp on them.
 
 ## [0.3.1] - 2026-12-16

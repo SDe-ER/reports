@@ -147,11 +147,24 @@ class TestLetterStamp(ERPNextTestSuite):
 		letter.reload()
 		self.assertTrue(letter.show_stamp)
 
+	def test_amended_letter_keeps_the_choice_of_the_first(self):
+		for show in (0, 1):
+			letter = approve(make_letter())
+			self.place(letter.name, show=show)
+			letter.reload()
+			apply_workflow(letter.as_dict(), "Cancel")
+			amended = frappe.copy_doc(frappe.get_doc("Outgoing Letter", letter.name))
+			amended.amended_from = letter.name
+			amended.workflow_state = None
+			amended.insert()
+			self.assertEqual(amended.show_stamp, show)
+
 	def test_automatic_placement_follows_the_letter_number(self):
 		for name, angle, shift_x in (
 			("OUT-2026-0041", -1, 1),
 			("X/041", -1, 1),
 			("OUT-2026-1041", -1, 1),
+			("OUT-2026-0041-1", -5, 2),
 			("OUT-2026-0017", -8, 4),
 			("OUT-2026-0999", 5, -4),
 		):
@@ -315,8 +328,7 @@ class TestLetterStamp(ERPNextTestSuite):
 			self.assertEqual(printed.count(self.data_uri), 1)
 			number = int(letter.name[-3:])
 			self.assertIn(
-				f"left: calc(50% - 17mm + {number % 9 - 4:.2f}mm); top: calc(-2mm + 0.00mm); "
-				f"transform: rotate({number % 17 - 8:.2f}deg)",
+				f"transform: translate({number % 9 - 4:.2f}mm, 0.00mm) rotate({number % 17 - 8:.2f}deg)",
 				printed,
 			)
 			# inside the stamp cell, the last one of the signature table
@@ -327,7 +339,7 @@ class TestLetterStamp(ERPNextTestSuite):
 			self.assertNotIn(self.data_uri, print_letter(letter))
 			self.place(letter.name, stamp_angle=8, stamp_shift_x=3, stamp_shift_y=-2)
 			self.assertIn(
-				"left: calc(50% - 17mm + 3.00mm); top: calc(-2mm + -2.00mm); transform: rotate(8.00deg)",
+				"transform: translate(3.00mm, -2.00mm) rotate(8.00deg)",
 				print_letter(letter),
 			)
 			self.assertIn(self.data_uri, print_letter(letter))

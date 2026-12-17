@@ -26,10 +26,11 @@ class CorrespondenceSettings(Document):
 		file = next((file for file in files if file.has_permission("read")), None)
 		if not file:
 			frappe.throw(_("You do not have access to this file."), frappe.PermissionError)
-		content = file.get_content()
-		if len(content) > MAX_IMAGE_BYTES:
-			frappe.throw(_("The company stamp must be smaller than {0} MB.").format(MAX_IMAGE_BYTES >> 20))
 		try:
-			make_print_image(content)
+			content = file.get_content()
+			if len(content) <= MAX_IMAGE_BYTES:
+				make_print_image(content)
 		except Exception:
 			frappe.throw(_("The company stamp must be a PNG or JPEG image of a normal size and shape."))
+		if len(content) > MAX_IMAGE_BYTES:
+			frappe.throw(_("The company stamp must be smaller than {0} MB.").format(MAX_IMAGE_BYTES >> 20))

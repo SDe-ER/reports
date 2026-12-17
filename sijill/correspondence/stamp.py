@@ -7,6 +7,7 @@ the saved letter, because Frappe's print page renders the copy of the letter tha
 
 import base64
 import io
+import re
 
 import frappe
 from frappe import _
@@ -41,7 +42,11 @@ def validate_ranges(letter):
 
 def set_default_stamp(letter):
 	"""A new letter shows the stamp when the Settings say so, whatever was sent: a manager changes it on the saved draft.
-	Without a stamp image it does not ask for one, or the stamp would appear on it when the image is added later."""
+	Without a stamp image it does not ask for one, or the stamp would appear on it when the image is added later. An
+	amended letter keeps the choice made on the letter it replaces."""
+	if letter.amended_from:
+		letter.show_stamp = cint(frappe.db.get_value("Outgoing Letter", letter.amended_from, "show_stamp"))
+		return
 	settings = frappe.get_cached_doc(SETTINGS)
 	letter.show_stamp = 1 if settings.default_show_stamp and settings.company_stamp else 0
 
@@ -56,7 +61,7 @@ def sijill_stamp_placement(letter) -> dict:
 			"shift_x": flt(letter.get("stamp_shift_x")),
 			"shift_y": flt(letter.get("stamp_shift_y")),
 		}
-	number = cint((letter.get("name") or "")[-3:])
+	number = cint(re.sub(r"[^0-9]", "", letter.get("name") or "")[-3:])
 	return {"angle": number % 17 - 8, "shift_x": number % 9 - 4, "shift_y": 0}
 
 
