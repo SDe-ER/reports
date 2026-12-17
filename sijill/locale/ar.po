@@ -921,3 +921,78 @@ msgstr "{0} {1} غير موجود أو ليس لديك صلاحية عليه."
 
 msgid "These files of the email were not copied to the letter: {0}"
 msgstr "لم تُنسخ ملفات البريد التالية إلى الخطاب: {0}"
+
+msgid "Correspondence Settings"
+msgstr "إعدادات المراسلات"
+
+msgid "Stamp"
+msgstr "الختم"
+
+msgid "Company Stamp"
+msgstr "ختم الشركة"
+
+msgid "PNG or JPEG, best with a transparent background. Kept as a private file and printed only on approved letters."
+msgstr "صورة PNG أو JPEG، والأفضل بخلفية شفافة. تُحفظ كملف خاص وتُطبع على الخطابات المعتمدة فقط."
+
+msgid "Show Stamp on New Letters"
+msgstr "إظهار الختم على الخطابات الجديدة"
+
+msgid "Show Stamp"
+msgstr "إظهار الختم"
+
+msgid "Printed only on the approved letter."
+msgstr "يُطبع على الخطاب المعتمد فقط."
+
+msgid "Manual Stamp Placement"
+msgstr "تحكم يدوي في الختم"
+
+msgid "If not ticked, the angle and the place are set automatically."
+msgstr "لو مش متعلّم: الميلة والمكان بيتحسبوا تلقائياً"
+
+msgid "Stamp Angle (degrees)"
+msgstr "زاوية الختم (درجة)"
+
+msgid "Positive = clockwise, negative = counterclockwise. Example: 8 or -12"
+msgstr "موجب = مع عقارب الساعة، سالب = عكسها. مثال: 8 أو -12"
+
+msgid "Horizontal Shift (mm)"
+msgstr "إزاحة أفقية (مم)"
+
+msgid "Positive = right, negative = left"
+msgstr "موجب = يمين، سالب = شمال"
+
+msgid "Vertical Shift (mm)"
+msgstr "إزاحة رأسية (مم)"
+
+msgid "Positive = down, negative = up"
+msgstr "موجب = لتحت، سالب = لفوق"
+
+msgid "Adjust Stamp"
+msgstr "ضبط الختم"
+
+msgid "Drag the stamp to move it and use the round handle to turn it."
+msgstr "اسحب الختم لتحريكه واستخدم المقبض الدائري لتدويره."
+
+msgid "Save the letter before you adjust its stamp."
+msgstr "احفظ الخطاب قبل ضبط الختم."
+
+msgid "Add the company stamp in {0} first."
+msgstr "أضف ختم الشركة في {0} أولاً."
+
+msgid "{0} must be between {1} and {2}."
+msgstr "يجب أن يكون {0} بين {1} و{2}."
+
+msgid "Letter {0} is cancelled."
+msgstr "الخطاب {0} ملغي."
+
+msgid "Upload the company stamp as a private file."
+msgstr "ارفع ختم الشركة كملف خاص."
+
+msgid "You are not allowed to place the stamp."
+msgstr "ليس لديك صلاحية وضع الختم."
+
+msgid "The company stamp must be a PNG or JPEG image of a normal size and shape."
+msgstr "يجب أن يكون ختم الشركة صورة PNG أو JPEG بحجم وأبعاد عادية."
+
+msgid "The company stamp must be smaller than {0} MB."
+msgstr "يجب أن يكون حجم ملف ختم الشركة أقل من {0} ميجابايت."

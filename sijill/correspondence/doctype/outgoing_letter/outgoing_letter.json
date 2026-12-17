@@ -49,6 +49,13 @@
   "column_break_signature",
   "signatory_designation",
   "letter_head",
+  "section_stamp",
+  "show_stamp",
+  "stamp_manual",
+  "stamp_angle",
+  "column_break_stamp",
+  "stamp_shift_x",
+  "stamp_shift_y",
   "section_delivery",
   "sent_via",
   "sent_on",
@@ -358,6 +365,76 @@
    "print_hide": 1
   },
   {
+   "fieldname": "section_stamp",
+   "fieldtype": "Section Break",
+   "label": "Stamp",
+   "depends_on": "eval:!doc.__islocal",
+   "collapsible": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "show_stamp",
+   "fieldtype": "Check",
+   "label": "Show Stamp",
+   "default": "0",
+   "description": "Printed only on the approved letter.",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stamp_manual",
+   "fieldtype": "Check",
+   "label": "Manual Stamp Placement",
+   "default": "0",
+   "description": "If not ticked, the angle and the place are set automatically.",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stamp_angle",
+   "fieldtype": "Float",
+   "label": "Stamp Angle (degrees)",
+   "precision": "1",
+   "depends_on": "eval:doc.stamp_manual",
+   "description": "Positive = clockwise, negative = counterclockwise. Example: 8 or -12",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "column_break_stamp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "stamp_shift_x",
+   "fieldtype": "Float",
+   "label": "Horizontal Shift (mm)",
+   "precision": "1",
+   "depends_on": "eval:doc.stamp_manual",
+   "description": "Positive = right, negative = left",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stamp_shift_y",
+   "fieldtype": "Float",
+   "label": "Vertical Shift (mm)",
+   "precision": "1",
+   "depends_on": "eval:doc.stamp_manual",
+   "description": "Positive = down, negative = up",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
    "fieldname": "section_delivery",
    "fieldtype": "Section Break",
    "label": "Delivery and Archive",
@@ -418,7 +495,7 @@
    "link_fieldname": "reply_letter"
   }
  ],
- "modified": "2026-12-15 20:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Correspondence",
  "name": "Outgoing Letter",
@@ -464,6 +541,23 @@
    "report": 1,
    "share": 1,
    "write": 1,
+   "role": "Correspondence User"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "write": 1,
+   "role": "Correspondence Manager"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
    "role": "Correspondence User"
   }
  ],

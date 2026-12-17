@@ -30,9 +30,10 @@ app_include_icons = ["/assets/sijill/icons/module-icons.svg"]
 before_install = "sijill.correspondence.setup.before_install"
 after_install = "sijill.correspondence.setup.after_install"
 
-# Font family and line spacing in the letter body editor (Outgoing Letter, Letter Template).
+# Font family and line spacing in the letter body editor (Outgoing Letter, Letter Template), and the dialog that
+# places the company stamp on a letter.
 doctype_js = {
-	"Outgoing Letter": "public/js/letter_editor.js",
+	"Outgoing Letter": ["public/js/letter_editor.js", "public/js/letter_stamp.js"],
 	"Letter Template": "public/js/letter_editor.js",
 }
 
@@ -62,8 +63,14 @@ has_website_permission = {
 	"Incoming Letter": "sijill.correspondence.portal.has_website_permission",
 }
 
-# The QR code on an approved letter's print.
-jinja = {"methods": ["sijill.correspondence.verify.sijill_letter_qr"]}
+# The QR code and the company stamp on an approved letter's print.
+jinja = {
+	"methods": [
+		"sijill.correspondence.verify.sijill_letter_qr",
+		"sijill.correspondence.stamp.sijill_letter_stamp",
+		"sijill.correspondence.stamp.sijill_stamp_placement",
+	]
+}
 
 # The files of an email get plain names before they are written (sijill/correspondence/attachments.py).
 extend_doctype_class = {"File": ["sijill.correspondence.attachments.EmailFile"]}

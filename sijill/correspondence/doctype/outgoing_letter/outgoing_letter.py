@@ -7,7 +7,9 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, now_datetime
+from frappe.www.printview import validate_print_permission
 
+from sijill.correspondence.stamp import get_print_override, set_default_stamp, validate_ranges
 from sijill.correspondence.utils import (
 	get_template_context,
 	render_text,
@@ -45,11 +47,25 @@ class OutgoingLetter(Document):
 		self.set_reference_details()
 		self.set_amounts()
 		self.set_letter_head()
+		if self.is_new():
+			set_default_stamp(self)
+		validate_ranges(self)
 		self.set_status()
 
 	def before_submit(self):
 		if not self.verification_token:
 			self.verification_token = frappe.generate_hash(length=32)
+
+	def before_print(self, settings=None):
+		"""An approved letter is printed as it was saved: the print page sends its own copy of the letter, and an edited
+		copy must not come out with our stamp and QR code."""
+		if self.docstatus == 0:
+			return
+		saved = frappe.get_doc(self.doctype, self.name)
+		validate_print_permission(saved)
+		self.update(saved.as_dict())
+		self.update(get_print_override())
+		self.flags.sijill_saved_print = True
 
 	def on_trash(self):
 		"""An approved letter keeps its number for good: it can be cancelled, never deleted."""
@@ -63,6 +79,7 @@ class OutgoingLetter(Document):
 
 	def before_update_after_submit(self):
 		validate_attachments(self)
+		validate_ranges(self)
 		if self.sent_via and not self.sent_on:
 			self.sent_on = now_datetime()
 		self.set_status()
