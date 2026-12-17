@@ -319,12 +319,6 @@ msgstr "مرجع خطاب"
 msgid "Letters"
 msgstr "الخطابات"
 
-msgid "Incoming Emails"
-msgstr "البريد الوارد"
-
-msgid "Register as Incoming Letter"
-msgstr "تسجيل كخطاب وارد"
-
 msgid "Source Email"
 msgstr "البريد الإلكتروني الأصلي"
 
@@ -409,9 +403,6 @@ msgstr "إنذار"
 msgid "Click a placeholder to copy it, then paste it into the subject or body. It is replaced by the letter's value when the template is chosen."
 msgstr "اضغط على المتغير لنسخه ثم الصقه في الموضوع أو النص. يحل محله بيان الخطاب عند اختيار القالب."
 
-msgid "Dear {0},<br><br>Please find attached our letter No. {1}.<br><br>Regards"
-msgstr "السادة / {0}،<br><br>تجدون مرفقاً خطابنا رقم {1}.<br><br>وتقبلوا تحياتنا"
-
 msgid "Incoming Letter {0} belongs to another company."
 msgstr "الخطاب الوارد {0} يخص شركة أخرى."
 
@@ -453,9 +444,6 @@ msgstr "الصف {0}: {1} {2} ملغى أو غير موجود."
 
 msgid "Select a Party Type for the Party."
 msgstr "اختر نوع الطرف أولاً."
-
-msgid "Send by Email"
-msgstr "إرسال بالبريد الإلكتروني"
 
 msgid "{0} cannot be negative."
 msgstr "{0} لا يمكن أن يكون سالباً."
