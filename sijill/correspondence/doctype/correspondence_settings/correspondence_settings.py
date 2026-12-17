@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from sijill.correspondence.stamp import MAX_IMAGE_BYTES, get_image_type, validate_ranges
+from sijill.correspondence.stamp import MAX_IMAGE_BYTES, make_print_image, validate_ranges
 
 
 class CorrespondenceSettings(Document):
@@ -28,7 +28,9 @@ class CorrespondenceSettings(Document):
 		if not file:
 			frappe.throw(_("You do not have access to this file."), frappe.PermissionError)
 		content = file.get_content()
-		if not get_image_type(content):
-			frappe.throw(_("The company stamp must be a PNG or JPEG image."))
 		if len(content) > MAX_IMAGE_BYTES:
 			frappe.throw(_("The company stamp must be smaller than {0} MB.").format(MAX_IMAGE_BYTES >> 20))
+		try:
+			make_print_image(content)
+		except Exception:
+			frappe.throw(_("The company stamp must be a PNG or JPEG image."))

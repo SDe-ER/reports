@@ -6,10 +6,13 @@ bytes (a data URI) and never its address. Whether a print carries the stamp is d
 Frappe's print page renders the copy of the letter that the browser sends."""
 
 import base64
+import io
 
 import frappe
 from frappe import _
+from frappe.model.document import Document
 from frappe.utils import cint, flt
+from PIL import Image, ImageOps
 
 SETTINGS = "Correspondence Settings"
 STAMP_ROLES = ("Correspondence Manager", "System Manager")
@@ -23,6 +26,7 @@ STAMP_RANGES = {
 }
 IMAGE_SIGNATURES = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff"}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
+PRINT_WIDTH_PX = 700  # 60 mm, the widest stamp, at about 300 dpi
 
 
 def validate_ranges(doc, prefix: str = ""):
@@ -37,12 +41,14 @@ def validate_ranges(doc, prefix: str = ""):
 def get_defaults() -> dict:
 	settings = frappe.get_cached_doc(SETTINGS)
 	values = {field: flt(settings.get(f"default_{field}")) for field in STAMP_RANGES}
-	return {"show_stamp": cint(settings.default_show_stamp), **values}
+	# without a stamp image a letter does not ask for one: it would appear on the letter when the image is added later
+	return {"show_stamp": cint(settings.default_show_stamp and settings.company_stamp), **values}
 
 
 def set_placement(letter):
 	"""A new letter takes the placement of the Settings. No size means that nobody chose a placement, so a letter from
-	before the stamp keeps printing as it did until a manager places the stamp on it."""
+	before the stamp keeps printing as it did until a manager places the stamp on it. Code that wants a new letter
+	without the stamp gives show_stamp 0 together with a size."""
 	if not flt(letter.stamp_size_mm):
 		if not letter.is_new() and not any(flt(letter.get(field)) for field in STAMP_FIELDS):
 			return
@@ -58,22 +64,34 @@ def get_image_type(content) -> str | None:
 	return next((kind for kind, start in IMAGE_SIGNATURES.items() if content.startswith(start)), None)
 
 
+def make_print_image(content: bytes) -> bytes:
+	"""The stamp redrawn at the size of the print. The stored file itself never leaves the server."""
+	if not get_image_type(content):
+		raise ValueError("The company stamp is not a PNG or JPEG image")
+	image = ImageOps.exif_transpose(Image.open(io.BytesIO(content))).convert("RGBA")
+	# always another width, so the pixels are never those of the file
+	width = PRINT_WIDTH_PX - (image.width == PRINT_WIDTH_PX)
+	height = max(1, round(image.height * width / image.width))
+	stream = io.BytesIO()
+	image.resize((width, height), Image.Resampling.LANCZOS).save(stream, "PNG")
+	return stream.getvalue()
+
+
 def get_company_stamp() -> str:
 	"""The stamp of the Settings as a data URI. For server code only: callers decide who may see it."""
 	file_url = frappe.get_cached_doc(SETTINGS).company_stamp
-	name = file_url and frappe.db.get_value(
-		"File", {"file_url": file_url, "attached_to_doctype": SETTINGS, "is_private": 1}
-	)
-	if not name:
+	if not file_url:
 		return ""
 	try:
-		content = frappe.get_doc("File", name).get_content()
+		file = frappe.get_doc(
+			"File", {"file_url": file_url, "attached_to_doctype": SETTINGS, "is_private": 1}
+		)
+		content = make_print_image(file.get_content())
 	except Exception:
-		# a letter still prints when the file is gone
-		frappe.log_error(title="Company stamp cannot be read")
+		# a letter still prints when the file is gone; a print is a GET request, which keeps nothing it inserts
+		frappe.log_error(title="Company stamp cannot be read", defer_insert=True)
 		return ""
-	kind = get_image_type(content)
-	return f"data:{kind};base64,{base64.b64encode(content).decode()}" if kind else ""
+	return f"data:image/png;base64,{base64.b64encode(content).decode()}"
 
 
 def get_print_override() -> dict:
@@ -82,11 +100,13 @@ def get_print_override() -> dict:
 
 
 def sijill_letter_stamp(doc) -> str:
-	"""The stamp to print on this letter (Jinja: sijill_letter_stamp), or "" when it carries none."""
-	name = doc.get("name")
-	if not name or not isinstance(name, str) or cint(doc.get("docstatus")) != 1:
+	"""The stamp to print on this letter (Jinja: sijill_letter_stamp), or "" when it carries none. Only a letter that
+	went through OutgoingLetter.before_print carries it: that is where the saved text replaces what was sent."""
+	if not isinstance(doc, Document) or doc.doctype != "Outgoing Letter" or not doc.flags.sijill_saved_print:
 		return ""
-	saved = frappe.db.get_value("Outgoing Letter", name, ["docstatus", "show_stamp"], as_dict=True)
+	if cint(doc.docstatus) != 1:
+		return ""
+	saved = frappe.db.get_value("Outgoing Letter", doc.name, ["docstatus", "show_stamp"], as_dict=True)
 	if not saved or saved.docstatus != 1:
 		return ""
 	return get_company_stamp() if get_print_override().get("show_stamp", saved.show_stamp) else ""
@@ -96,6 +116,9 @@ def _get_letter(name: str):
 	frappe.only_for(STAMP_ROLES)
 	letter = frappe.get_doc("Outgoing Letter", name)
 	letter.check_permission("write")
+	if not letter.has_permlevel_access_to("show_stamp", permission_type="write"):
+		# Frappe would put the old placement back without a word
+		frappe.throw(_("You are not allowed to place the stamp."), frappe.PermissionError)
 	if letter.docstatus == 2:
 		frappe.throw(_("Letter {0} is cancelled.").format(letter.name))
 	return letter

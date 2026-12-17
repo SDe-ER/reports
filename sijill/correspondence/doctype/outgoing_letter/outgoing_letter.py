@@ -63,6 +63,7 @@ class OutgoingLetter(Document):
 		validate_print_permission(saved)
 		self.update(saved.as_dict())
 		self.update(get_print_override())
+		self.flags.sijill_saved_print = True
 
 	def on_trash(self):
 		"""An approved letter keeps its number for good: it can be cancelled, never deleted."""

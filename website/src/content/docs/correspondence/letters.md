@@ -53,7 +53,10 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
   turn it, and the other slider to resize it. It works with a finger on a phone, and also after approval.
 - The dialog shows the letter as one long page. Keep the stamp near the signature: what goes past the edge of the
   paper is cut off.
-- Letters written before version 0.3.2 have no stamp until a manager places it.
+- Letters written before version 0.3.2, or while the Settings have no stamp image, have no stamp until a manager places it.
+- A new image in the Settings replaces the stamp on all letters that show it, old ones too.
+- There is one stamp for the site. With more than one company, clear **Show Stamp** on the letters of the others.
+- Anyone who can print a letter can copy the picture of the stamp. The proof that a letter is genuine is its QR code.
 
 ## Incoming letters and replies
 

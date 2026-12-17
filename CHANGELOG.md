@@ -17,11 +17,14 @@ All notable changes to Sijill are recorded here. The format follows
 - Adjust Stamp on the letter opens its print with the stamp on it: drag it, turn it and resize it with a mouse or a
   finger.
 - The Outgoing Letter print draws the stamp on approved letters only, centred on the stamp cell and moved by the
-  letter's values, without adding a page. The image is inside the print; the print does not hold the file's address.
+  letter's values, without adding a page. The print holds a picture of the stamp at print size, never the stored file
+  or its address.
   The public verification page does not show the stamp.
 
 ### Changed
 - An approved letter is always printed as it was saved. A changed copy sent to the print page is not printed.
+- A letter keeps its placement, not the image: replacing the image in the Settings changes the stamp on every letter that
+  shows it. Letters written while there is no image do not ask for the stamp. One image serves the whole site.
 - Letters from before 0.3.2 carry no stamp and print as before, until a manager places the stamp on them.
 
 ## [0.3.1] - 2026-12-16

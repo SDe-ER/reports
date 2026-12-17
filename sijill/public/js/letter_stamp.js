@@ -135,7 +135,6 @@ sijill.letters.StampDialog = class {
 	on_page_load() {
 		this.loaded = true;
 		this.layout();
-		this.$view.scrollTop(this.centre.y * this.scale - this.$view.height() / 2);
 	}
 
 	make_mark() {
@@ -215,6 +214,10 @@ sijill.letters.StampDialog = class {
 		const cell = cells[cells.length - 1].getBoundingClientRect();
 		this.centre = { x: cell.left + cell.width / 2, y: cell.top + cell.height / 2 };
 		this.draw();
+		if (!this.scrolled) {
+			this.scrolled = true;
+			this.$view.scrollTop(this.centre.y * this.scale - this.$view.height() / 2);
+		}
 	}
 
 	set(change) {

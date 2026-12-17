@@ -4,6 +4,7 @@
 import base64
 import io
 import re
+from unittest.mock import patch
 
 import frappe
 from erpnext.tests.utils import ERPNextTestSuite
@@ -57,7 +58,9 @@ class TestLetterStamp(ERPNextTestSuite):
 		make_user(USER, "Correspondence User")
 		make_user(MANAGER, "Correspondence Manager")
 		self.image = make_image("purple")
-		self.data_uri = "data:image/png;base64," + base64.b64encode(self.image).decode()
+		self.data_uri = (
+			"data:image/png;base64," + base64.b64encode(stamp.make_print_image(self.image)).decode()
+		)
 		self.settings = frappe.get_doc(SETTINGS)
 		self.settings.update({f"default_{field}": value for field, value in DEFAULTS.items()})
 		self.settings.company_stamp = make_file(self.image).file_url
@@ -113,7 +116,22 @@ class TestLetterStamp(ERPNextTestSuite):
 		settings = frappe.get_doc(SETTINGS)
 		settings.company_stamp = jpeg.file_url
 		settings.save()
-		self.assertTrue(stamp.get_company_stamp().startswith("data:image/jpeg;base64,"))
+		self.assertTrue(stamp.get_company_stamp().startswith("data:image/png;base64,"))
+		broken = make_file(stamp.IMAGE_SIGNATURES["image/png"] + b"broken", "broken.png")
+		settings.company_stamp = broken.file_url
+		self.assertRaises(frappe.ValidationError, settings.save)
+
+	def test_print_holds_another_image_than_the_file(self):
+		"""Whoever prints a letter gets a picture of the stamp, never the bytes of the private file."""
+		for width in (40, stamp.PRINT_WIDTH_PX, 1400):
+			stream = io.BytesIO()
+			Image.new("RGBA", (width, width // 2), (90, 0, 90, 128)).save(stream, "PNG")
+			printed = Image.open(io.BytesIO(stamp.make_print_image(stream.getvalue())))
+			self.assertNotEqual(printed.width, width)
+			self.assertLessEqual(printed.width, stamp.PRINT_WIDTH_PX)
+			self.assertAlmostEqual(printed.width / printed.height, 2, delta=0.01)
+			self.assertEqual(printed.mode, "RGBA")
+		self.assertNotIn(base64.b64encode(self.image).decode(), print_letter(approve(make_letter())))
 
 	# --- defaults and limits ------------------------------------------------------------------------------------------
 
@@ -303,6 +321,34 @@ class TestLetterStamp(ERPNextTestSuite):
 		self.settings.company_stamp = None
 		self.settings.save()
 		self.assertNotIn('class="stamp', print_letter(letter))
+
+		# a letter approved while there was no stamp does not get one when the image is added
+		later = approve(make_letter())
+		self.assertEqual(placement(later), {**DEFAULTS, "show_stamp": 0})
+		self.settings.reload()
+		self.settings.company_stamp = make_file(self.image).file_url
+		self.settings.save()
+		self.assertNotIn(self.data_uri, print_letter(later))
+		self.assertIn(self.data_uri, print_letter(letter))
+
+	def test_letter_prints_when_the_stamp_file_is_gone(self):
+		letter = approve(make_letter())
+		frappe.db.delete("File", {"file_url": self.settings.company_stamp})
+		with patch.object(frappe, "log_error") as log_error:
+			self.assertNotIn('class="stamp', print_letter(letter))
+		self.assertTrue(log_error.call_args.kwargs["defer_insert"])
+
+	def test_only_a_letter_being_printed_carries_the_stamp(self):
+		letter = approve(make_letter())
+		for doc in (letter, letter.as_dict(), {"name": letter.name, "docstatus": 1}):
+			self.assertEqual(stamp.sijill_letter_stamp(doc), "")
+		letter.run_method("before_print")
+		self.assertEqual(stamp.sijill_letter_stamp(letter), self.data_uri)
+
+	def test_placing_needs_the_permission_level_of_the_fields(self):
+		letter = approve(make_letter())
+		with self.set_user(MANAGER), patch.object(type(letter), "get_permlevel_access", return_value=[0]):
+			self.assertRaises(frappe.PermissionError, self.place, letter.name, stamp_x_mm=9)
 
 	def test_copy_sent_by_the_browser_cannot_borrow_the_stamp(self):
 		"""The print page posts the letter itself, so its values are not proof of anything."""

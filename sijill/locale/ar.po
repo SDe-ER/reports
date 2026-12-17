@@ -997,6 +997,9 @@ msgstr "الخطاب {0} ملغي."
 msgid "Upload the company stamp as a private file."
 msgstr "ارفع ختم الشركة كملف خاص."
 
+msgid "You are not allowed to place the stamp."
+msgstr "ليس لديك صلاحية وضع الختم."
+
 msgid "The company stamp must be a PNG or JPEG image."
 msgstr "يجب أن يكون ختم الشركة صورة PNG أو JPEG."
 
