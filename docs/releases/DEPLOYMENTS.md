@@ -5,6 +5,8 @@ the operational record (backups, images, checks) is kept in the private SDCE wor
 
 | Version | Tag | Commit | Deployed (UTC) | Notes |
 |---|---|---|---|---|
+| 0.3.2 | [v0.3.2](https://github.com/SDe-ER/reports/releases/tag/v0.3.2) | `310fc77` | 2026-12-17 12:25 | Company stamp on approved outgoing letters, with automatic or manual placement; Correspondence Settings (migrate, adds columns only). |
+| 0.3.1 | [v0.3.1](https://github.com/SDe-ER/reports/releases/tag/v0.3.1) | `1f2593e` | 2026-12-17 12:25 | Letter shortcuts on the Sijill home page; email taken off the letter screens. Deployed together with 0.3.2. |
 | 0.3.0 | [v0.3.0](https://github.com/SDe-ER/reports/releases/tag/v0.3.0) | `d80e3f0` | 2026-12-16 19:18 | Correspondence sidebar and icons; register received emails as Incoming Letters (migrate) |
 | 0.2.0 | [v0.2.0](https://github.com/SDe-ER/reports/releases/tag/v0.2.0) | `4f027eb` | 2026-12-16 05:28 | Correspondence module; upgrade from 0.1.6 (migrate). |
 | 0.1.6 | [v0.1.6](https://github.com/SDe-ER/reports/releases/tag/v0.1.6) | `641fb3f` | 2026-12-02 09:00 | Desk shows the Saudi Riyal sign in the Customer/Supplier Overview and Project Costing cards (boot copy of the Currency symbol decoded; stored symbol, server prints, PDFs and ZATCA XML unchanged; see KNOWN-ISSUES.md, frappe/frappe#48785). No schema or patch change (migrate). |
