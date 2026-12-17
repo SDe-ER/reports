@@ -8,13 +8,7 @@
   "section_stamp",
   "company_stamp",
   "column_break_stamp",
-  "default_show_stamp",
-  "section_placement",
-  "default_stamp_size_mm",
-  "default_stamp_rotation",
-  "column_break_placement",
-  "default_stamp_x_mm",
-  "default_stamp_y_mm"
+  "default_show_stamp"
  ],
  "fields": [
   {
@@ -37,44 +31,6 @@
    "fieldtype": "Check",
    "label": "Show Stamp on New Letters",
    "default": "1"
-  },
-  {
-   "fieldname": "section_placement",
-   "fieldtype": "Section Break",
-   "label": "Default Stamp Placement",
-   "description": "New letters start with these values. Each letter can be changed with Adjust Stamp."
-  },
-  {
-   "fieldname": "default_stamp_size_mm",
-   "fieldtype": "Float",
-   "label": "Stamp Size (mm)",
-   "default": "38",
-   "description": "20 to 60"
-  },
-  {
-   "fieldname": "default_stamp_rotation",
-   "fieldtype": "Float",
-   "label": "Stamp Rotation (degrees)",
-   "default": "-8",
-   "description": "-180 to 180"
-  },
-  {
-   "fieldname": "column_break_placement",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "default_stamp_x_mm",
-   "fieldtype": "Float",
-   "label": "Stamp Shift Right (mm)",
-   "default": "0",
-   "description": "-80 to 80. A negative value moves it left."
-  },
-  {
-   "fieldname": "default_stamp_y_mm",
-   "fieldtype": "Float",
-   "label": "Stamp Shift Down (mm)",
-   "default": "0",
-   "description": "-80 to 80. A negative value moves it up."
   }
  ],
  "issingle": 1,

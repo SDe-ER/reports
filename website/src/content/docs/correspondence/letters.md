@@ -45,12 +45,15 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
 
 ## The company stamp
 
-- A Correspondence Manager adds the stamp image and its usual size and position in **Correspondence Settings**. A PNG
-  with a transparent background gives the best result. The image is kept as a private file.
-- New letters take that placement. The stamp is printed only after the letter is approved; drafts and cancelled
-  letters never show it, and neither does the verification page.
-- **Adjust Stamp** on a saved letter shows its print. Drag the stamp to move it, use the round handle or the slider to
-  turn it, and the other slider to resize it. It works with a finger on a phone, and also after approval.
+- A Correspondence Manager adds the stamp image in **Correspondence Settings**, and chooses there whether new letters show
+  it. A PNG with a transparent background gives the best result. The image is kept as a private file.
+- The stamp is printed, 44 mm wide, only after the letter is approved; drafts and cancelled letters never show it, and
+  neither does the verification page.
+- The **Stamp** section of a saved letter has **Show Stamp**. The angle and the place are set automatically from the
+  letter number. Tick **Manual Stamp Placement** to enter them: a positive angle turns the stamp clockwise, and positive
+  shifts move it right and down. It can be changed after approval too.
+- **Adjust Stamp** shows the letter's print. Drag the stamp to move it, and use the round handle or the slider to turn it.
+  It works with a finger on a phone, and fills in the manual placement.
 - The dialog shows the letter as one long page. Keep the stamp near the signature: what goes past the edge of the
   paper is cut off.
 - Letters written before version 0.3.2, or while the Settings have no stamp image, have no stamp until a manager places it.

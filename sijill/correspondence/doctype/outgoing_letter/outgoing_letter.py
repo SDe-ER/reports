@@ -9,7 +9,7 @@ from frappe.model.document import Document
 from frappe.utils import flt, now_datetime
 from frappe.www.printview import validate_print_permission
 
-from sijill.correspondence.stamp import get_print_override, set_placement
+from sijill.correspondence.stamp import get_print_override, set_default_stamp, validate_ranges
 from sijill.correspondence.utils import (
 	get_template_context,
 	render_text,
@@ -47,7 +47,9 @@ class OutgoingLetter(Document):
 		self.set_reference_details()
 		self.set_amounts()
 		self.set_letter_head()
-		set_placement(self)
+		if self.is_new():
+			set_default_stamp(self)
+		validate_ranges(self)
 		self.set_status()
 
 	def before_submit(self):
@@ -77,7 +79,7 @@ class OutgoingLetter(Document):
 
 	def before_update_after_submit(self):
 		validate_attachments(self)
-		set_placement(self)
+		validate_ranges(self)
 		if self.sent_via and not self.sent_on:
 			self.sent_on = now_datetime()
 		self.set_status()

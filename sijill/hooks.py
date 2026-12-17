@@ -68,6 +68,7 @@ jinja = {
 	"methods": [
 		"sijill.correspondence.verify.sijill_letter_qr",
 		"sijill.correspondence.stamp.sijill_letter_stamp",
+		"sijill.correspondence.stamp.sijill_stamp_placement",
 	]
 }
 

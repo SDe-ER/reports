@@ -21,13 +21,7 @@ from sijill.sijill.report.ksa_vat_return.test_ksa_vat_return import make_company
 from sijill.tests.test_correspondence import MANAGER, USER, approve, make_letter, make_user
 
 SETTINGS = "Correspondence Settings"
-DEFAULTS = {
-	"show_stamp": 1,
-	"stamp_size_mm": 38,
-	"stamp_x_mm": 0,
-	"stamp_y_mm": 0,
-	"stamp_rotation": -8,
-}
+NEW = {"show_stamp": 1, "stamp_manual": 0, "stamp_angle": 0, "stamp_shift_x": 0, "stamp_shift_y": 0}
 
 
 def make_image(color, kind="PNG"):
@@ -62,7 +56,7 @@ class TestLetterStamp(ERPNextTestSuite):
 			"data:image/png;base64," + base64.b64encode(stamp.make_print_image(self.image)).decode()
 		)
 		self.settings = frappe.get_doc(SETTINGS)
-		self.settings.update({f"default_{field}": value for field, value in DEFAULTS.items()})
+		self.settings.default_show_stamp = 1
 		self.settings.company_stamp = make_file(self.image).file_url
 		self.settings.save()
 
@@ -139,12 +133,44 @@ class TestLetterStamp(ERPNextTestSuite):
 
 	# --- defaults and limits ------------------------------------------------------------------------------------------
 
-	def test_new_letter_takes_the_defaults(self):
-		self.assertEqual(placement(make_letter()), DEFAULTS)
+	def test_new_letter_takes_show_stamp_of_the_settings(self):
+		self.assertEqual(placement(make_letter()), NEW)
 		with self.set_user(USER):
-			self.assertEqual(placement(make_letter()), DEFAULTS)
-		chosen = make_letter(show_stamp=0, stamp_size_mm=30, stamp_x_mm=5, stamp_y_mm=-5, stamp_rotation=0)
-		self.assertEqual(list(placement(chosen).values()), [0, 30, 5, -5, 0])
+			self.assertEqual(placement(make_letter()), NEW)
+		self.settings.reload()
+		self.settings.default_show_stamp = 0
+		self.settings.save()
+		letter = make_letter(show_stamp=1)
+		self.assertFalse(letter.show_stamp)
+		letter.show_stamp = 1
+		letter.save()
+		letter.reload()
+		self.assertTrue(letter.show_stamp)
+
+	def test_automatic_placement_follows_the_letter_number(self):
+		for name, angle, shift_x in (
+			("OUT-2026-0041", -1, 1),
+			("X/041", -1, 1),
+			("OUT-2026-1041", -1, 1),
+			("OUT-2026-0017", -8, 4),
+			("OUT-2026-0999", 5, -4),
+		):
+			self.assertEqual(
+				stamp.sijill_stamp_placement({"name": name, "stamp_angle": 50, "stamp_shift_y": 50}),
+				{"angle": angle, "shift_x": shift_x, "shift_y": 0},
+			)
+		self.assertEqual(
+			stamp.sijill_stamp_placement(
+				{
+					"name": "X/041",
+					"stamp_manual": 1,
+					"stamp_angle": 8,
+					"stamp_shift_x": 3,
+					"stamp_shift_y": -2,
+				}
+			),
+			{"angle": 8, "shift_x": 3, "shift_y": -2},
+		)
 
 	def test_letters_from_before_stay_without_a_stamp(self):
 		for field in stamp.STAMP_FIELDS:
@@ -171,32 +197,25 @@ class TestLetterStamp(ERPNextTestSuite):
 
 	def test_ranges(self):
 		letter = approve(make_letter())
-		for field, (low, high) in stamp.STAMP_RANGES.items():
+		for field, (low, high) in {
+			"stamp_angle": (-180, 180),
+			"stamp_shift_x": (-80, 80),
+			"stamp_shift_y": (-80, 80),
+		}.items():
 			for value in (low - 1, high + 1, float("nan")):
-				self.assertRaises(
-					frappe.ValidationError,
-					make_letter,
-					**{"stamp_size_mm": 38, "show_stamp": 1, field: value},
-				)
-				args = {
-					"stamp_size_mm": 38,
-					"stamp_x_mm": 0,
-					"stamp_y_mm": 0,
-					"stamp_rotation": 0,
-					field: value,
-				}
-				self.assertRaises(frappe.ValidationError, self.place, letter.name, **args)
+				self.assertRaises(frappe.ValidationError, make_letter, **{"stamp_manual": 1, field: value})
+				self.assertRaises(frappe.ValidationError, self.place, letter.name, **{field: value})
+				edited = frappe.get_doc("Outgoing Letter", letter.name)
+				edited.set(field, value)
+				self.assertRaises(frappe.ValidationError, edited.save)
 			for value in (low, high):
-				self.place(letter.name, **{"stamp_size_mm": 38, field: value})
+				self.place(letter.name, **{field: value})
 				letter.reload()
 				self.assertEqual(letter.get(field), value)
-			settings = frappe.get_doc(SETTINGS)
-			settings.set(f"default_{field}", high + 1)
-			self.assertRaises(frappe.ValidationError, settings.save)
 
-	def place(self, name, show=1, stamp_size_mm=38, stamp_x_mm=0, stamp_y_mm=0, stamp_rotation=0):
+	def place(self, name, show=1, stamp_angle=0, stamp_shift_x=0, stamp_shift_y=0):
 		stamp.set_stamp_position(
-			name, show=show, x=stamp_x_mm, y=stamp_y_mm, rotation=stamp_rotation, size=stamp_size_mm
+			name, show=show, angle=stamp_angle, shift_x=stamp_shift_x, shift_y=stamp_shift_y
 		)
 
 	# --- who may place the stamp --------------------------------------------------------------------------------------
@@ -229,15 +248,14 @@ class TestLetterStamp(ERPNextTestSuite):
 		draft, approved = make_letter(), approve(make_letter())
 		with self.set_user(USER):
 			letter = frappe.get_doc("Outgoing Letter", draft.name)
-			letter.update({"stamp_x_mm": 40, "show_stamp": 0})
+			letter.update({"stamp_manual": 1, "stamp_shift_x": 40, "show_stamp": 0})
 			letter.save()
 			for name in (draft.name, approved.name):
 				self.assertRaises(frappe.PermissionError, self.place, name)
 				self.assertRaises(frappe.PermissionError, stamp.get_stamp_preview, name)
-			self.assertRaises(frappe.PermissionError, stamp.get_stamp_defaults)
 		for letter in (draft, approved):
 			letter.reload()
-			self.assertEqual(placement(letter), DEFAULTS)
+			self.assertEqual(placement(letter), NEW)
 		with self.set_user("Guest"):
 			self.assertRaises(frappe.PermissionError, self.place, approved.name)
 			self.assertRaises(frappe.PermissionError, stamp.get_stamp_preview, approved.name)
@@ -246,9 +264,9 @@ class TestLetterStamp(ERPNextTestSuite):
 		letter = approve(make_letter())
 		before = letter.as_dict()
 		with self.set_user(MANAGER):
-			self.place(letter.name, stamp_size_mm=42.5, stamp_x_mm=-12, stamp_y_mm=3.5, stamp_rotation=15)
+			self.place(letter.name, stamp_angle=15, stamp_shift_x=-12, stamp_shift_y=3.5)
 		letter.reload()
-		self.assertEqual(list(placement(letter).values()), [1, 42.5, -12, 3.5, 15])
+		self.assertEqual(list(placement(letter).values()), [1, 1, 15, -12, 3.5])
 		after = letter.as_dict()
 		changed = {key for key in before if before[key] != after[key]}
 		self.assertEqual(changed - {"modified", "modified_by"}, set(stamp.STAMP_FIELDS) - {"show_stamp"})
@@ -256,10 +274,13 @@ class TestLetterStamp(ERPNextTestSuite):
 		# the history names the user and the old and new values
 		version = frappe.get_last_doc("Version", {"ref_doctype": "Outgoing Letter", "docname": letter.name})
 		self.assertEqual(version.owner, MANAGER)
-		self.assertIn("stamp_x_mm", {row[0] for row in frappe.parse_json(version.data)["changed"]})
+		self.assertIn("stamp_shift_x", {row[0] for row in frappe.parse_json(version.data)["changed"]})
 
 		with self.set_user(MANAGER):
 			edited = frappe.get_doc("Outgoing Letter", letter.name)
+			edited.stamp_manual = 0
+			edited.save()
+			self.assertEqual(frappe.db.get_value("Outgoing Letter", letter.name, "stamp_manual"), 0)
 			edited.subject = "Changed after approval"
 			self.assertRaises(frappe.UpdateAfterSubmitError, edited.save)
 
@@ -269,15 +290,14 @@ class TestLetterStamp(ERPNextTestSuite):
 			make_letter(references=[{"reference_doctype": "Outgoing Letter", "reference_name": first.name}])
 		)
 		apply_workflow(first.as_dict(), "Cancel")
-		self.place(second.name, stamp_x_mm=9)
-		self.assertEqual(frappe.db.get_value("Outgoing Letter", second.name, "stamp_x_mm"), 9)
+		self.place(second.name, stamp_shift_x=9)
+		self.assertEqual(frappe.db.get_value("Outgoing Letter", second.name, "stamp_shift_x"), 9)
 		self.assertRaises(frappe.ValidationError, self.place, first.name)
 
 	def test_methods_declare_their_http_method(self):
 		for method, verb in (
 			(stamp.set_stamp_position, "POST"),
 			(stamp.get_stamp_preview, "GET"),
-			(stamp.get_stamp_defaults, "GET"),
 		):
 			self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[method], [verb])
 			self.assertNotIn(method, frappe.guest_methods)
@@ -286,29 +306,30 @@ class TestLetterStamp(ERPNextTestSuite):
 
 	def test_stamp_prints_only_on_an_approved_letter(self):
 		for language, direction in (("Arabic", "rtl"), ("English", "ltr")):
-			draft = make_letter(
-				language=language,
-				stamp_size_mm=30,
-				show_stamp=1,
-				stamp_x_mm=5.5,
-				stamp_y_mm=-4,
-				stamp_rotation=12,
-			)
+			draft = make_letter(language=language)
 			self.assertNotIn(self.data_uri, print_letter(draft))
 
 			letter = approve(draft)
 			printed = print_letter(letter)
 			self.assertIn(f'class="cpf {direction}"', printed)
 			self.assertEqual(printed.count(self.data_uri), 1)
-			self.assertIn("width: 30.00mm", printed)
-			self.assertIn("translate(5.50mm, -4.00mm) rotate(12.00deg)", printed)
+			number = int(letter.name[-3:])
+			self.assertIn(
+				f"left: calc(50% - 17mm + {number % 9 - 4:.2f}mm); top: calc(-2mm + 0.00mm); "
+				f"transform: rotate({number % 17 - 8:.2f}deg)",
+				printed,
+			)
 			# inside the stamp cell, the last one of the signature table
 			cell = re.search(r'<table class="sign">.*?</table>', printed, re.S)[0].split("<td>")[-1]
 			self.assertIn(self.data_uri, cell)
 
 			self.place(letter.name, show=0)
 			self.assertNotIn(self.data_uri, print_letter(letter))
-			self.place(letter.name, show=1)
+			self.place(letter.name, stamp_angle=8, stamp_shift_x=3, stamp_shift_y=-2)
+			self.assertIn(
+				"left: calc(50% - 17mm + 3.00mm); top: calc(-2mm + -2.00mm); transform: rotate(8.00deg)",
+				print_letter(letter),
+			)
 			self.assertIn(self.data_uri, print_letter(letter))
 			apply_workflow(frappe.get_doc("Outgoing Letter", letter.name).as_dict(), "Cancel")
 			self.assertNotIn(self.data_uri, print_letter(letter))
@@ -328,7 +349,7 @@ class TestLetterStamp(ERPNextTestSuite):
 
 		# a letter approved while there was no stamp does not get one when the image is added
 		later = approve(make_letter())
-		self.assertEqual(placement(later), {**DEFAULTS, "show_stamp": 0})
+		self.assertEqual(placement(later), {**NEW, "show_stamp": 0})
 		self.settings.reload()
 		self.settings.company_stamp = make_file(self.image).file_url
 		self.settings.save()
@@ -353,7 +374,7 @@ class TestLetterStamp(ERPNextTestSuite):
 	def test_placing_needs_the_permission_level_of_the_fields(self):
 		letter = approve(make_letter())
 		with self.set_user(MANAGER), patch.object(type(letter), "get_permlevel_access", return_value=[0]):
-			self.assertRaises(frappe.PermissionError, self.place, letter.name, stamp_x_mm=9)
+			self.assertRaises(frappe.PermissionError, self.place, letter.name, stamp_shift_x=9)
 
 	def test_copy_sent_by_the_browser_cannot_borrow_the_stamp(self):
 		"""The print page posts the letter itself, so its values are not proof of anything."""
@@ -367,27 +388,24 @@ class TestLetterStamp(ERPNextTestSuite):
 
 		with self.set_user(USER):
 			self.assertNotIn(self.data_uri, printed(draft, docstatus=1, show_stamp=1))
-			self.assertNotIn(self.data_uri, printed(plain, show_stamp=1, stamp_size_mm=38))
+			self.assertNotIn(self.data_uri, printed(plain, show_stamp=1))
 			self.assertNotIn(self.data_uri, printed(stamped, docstatus=0, subject="Forged subject"))
-			html = printed(stamped, subject="Forged subject", stamp_x_mm=70)
+			html = printed(stamped, subject="Forged subject", stamp_manual=1, stamp_shift_x=70)
 		self.assertIn(self.data_uri, html)
 		self.assertIn("The approved subject", html)
 		self.assertNotIn("Forged subject", html)
 		self.assertNotIn("70.00mm", html)
 
 	def test_preview_shows_the_letter_and_the_stamp_apart(self):
-		for letter in (make_letter(stamp_size_mm=33, show_stamp=1), approve(make_letter(stamp_size_mm=33))):
+		for letter in (make_letter(), approve(make_letter())):
 			with self.set_user(MANAGER):
 				preview = stamp.get_stamp_preview(letter.name)
 			self.assertEqual(preview["stamp"], self.data_uri)
 			self.assertNotIn(self.data_uri, preview["html"])
 			self.assertIn('<table class="sign">', preview["html"])
-			self.assertEqual(preview["placement"]["stamp_size_mm"], 33)
-			self.assertEqual(preview["defaults"], DEFAULTS)
+			self.assertEqual(preview["placement"], {"show": 1, **stamp.sijill_stamp_placement(letter)})
 			self.assertNotIn(self.settings.company_stamp, frappe.as_json(preview))
 		self.assertFalse(frappe.flags.sijill_stamp_override)
-		# a letter from before starts the dialog from the defaults
-		self.assertEqual(stamp.get_stamp_preview(self.make_old_letter().name)["placement"], DEFAULTS)
 
 	def test_verification_page_has_no_stamp(self):
 		letter = approve(make_letter())

@@ -937,47 +937,38 @@ msgstr "صورة PNG أو JPEG، والأفضل بخلفية شفافة. تُح�
 msgid "Show Stamp on New Letters"
 msgstr "إظهار الختم على الخطابات الجديدة"
 
-msgid "Default Stamp Placement"
-msgstr "موضع الختم الافتراضي"
-
-msgid "New letters start with these values. Each letter can be changed with Adjust Stamp."
-msgstr "تبدأ الخطابات الجديدة بهذه القيم، ويمكن تغيير كل خطاب من زر ضبط الختم."
-
-msgid "Stamp Size (mm)"
-msgstr "حجم الختم (مم)"
-
-msgid "Stamp Rotation (degrees)"
-msgstr "دوران الختم (درجة)"
-
-msgid "Stamp Shift Right (mm)"
-msgstr "إزاحة الختم لليمين (مم)"
-
-msgid "Stamp Shift Down (mm)"
-msgstr "إزاحة الختم لأسفل (مم)"
-
-msgid "20 to 60"
-msgstr "من 20 إلى 60"
-
-msgid "-180 to 180"
-msgstr "من -180 إلى 180"
-
-msgid "-80 to 80. A negative value moves it left."
-msgstr "من -80 إلى 80. القيمة السالبة تحركه لليسار."
-
-msgid "-80 to 80. A negative value moves it up."
-msgstr "من -80 إلى 80. القيمة السالبة تحركه لأعلى."
-
 msgid "Show Stamp"
 msgstr "إظهار الختم"
 
 msgid "Printed only on the approved letter."
 msgstr "يُطبع على الخطاب المعتمد فقط."
 
+msgid "Manual Stamp Placement"
+msgstr "تحكم يدوي في الختم"
+
+msgid "If not ticked, the angle and the place are set automatically."
+msgstr "لو مش متعلّم: الميلة والمكان بيتحسبوا تلقائياً"
+
+msgid "Stamp Angle (degrees)"
+msgstr "زاوية الختم (درجة)"
+
+msgid "Positive = clockwise, negative = counterclockwise. Example: 8 or -12"
+msgstr "موجب = مع عقارب الساعة، سالب = عكسها. مثال: 8 أو -12"
+
+msgid "Horizontal Shift (mm)"
+msgstr "إزاحة أفقية (مم)"
+
+msgid "Positive = right, negative = left"
+msgstr "موجب = يمين، سالب = شمال"
+
+msgid "Vertical Shift (mm)"
+msgstr "إزاحة رأسية (مم)"
+
+msgid "Positive = down, negative = up"
+msgstr "موجب = لتحت، سالب = لفوق"
+
 msgid "Adjust Stamp"
 msgstr "ضبط الختم"
-
-msgid "Reset to Default Placement"
-msgstr "الرجوع للموضع الافتراضي"
 
 msgid "Drag the stamp to move it and use the round handle to turn it."
 msgstr "اسحب الختم لتحريكه واستخدم المقبض الدائري لتدويره."

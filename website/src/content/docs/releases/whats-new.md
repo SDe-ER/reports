@@ -16,8 +16,8 @@ upgraded.
 
 ### Company stamp on letters (version 0.3.2)
 
-- Approved outgoing letters can carry the company stamp. **Adjust Stamp** on a letter moves, turns and resizes it on
-  the letter's own print, with a mouse or a finger. Earlier letters print as before. See
+- Approved outgoing letters can carry the company stamp. Its angle and place are set automatically, or by hand in the
+  **Stamp** section or with **Adjust Stamp**, with a mouse or a finger. Earlier letters print as before. See
   [Letters](/reports/correspondence/letters/).
 
 ### Letters without email (version 0.3.1)

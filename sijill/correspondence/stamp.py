@@ -1,9 +1,9 @@
 # Copyright (c) 2026, SDCE and contributors
 # For license information, please see license.txt
 
-"""The company stamp on approved letters. The image is a private file of Correspondence Settings: the print holds
-a redrawn picture of it (a data URI), never the file or its address. Whether a print carries the stamp is decided from the saved letter, because
-Frappe's print page renders the copy of the letter that the browser sends."""
+"""The company stamp on approved letters. The image is a private file of Correspondence Settings: the print holds a
+redrawn picture of it (a data URI), never the file or its address. Whether a print carries the stamp is decided from
+the saved letter, because Frappe's print page renders the copy of the letter that the browser sends."""
 
 import base64
 import io
@@ -16,49 +16,48 @@ from PIL import Image, ImageOps
 
 SETTINGS = "Correspondence Settings"
 STAMP_ROLES = ("Correspondence Manager", "System Manager")
-STAMP_FIELDS = ("show_stamp", "stamp_size_mm", "stamp_x_mm", "stamp_y_mm", "stamp_rotation")
+PLACEMENT_FIELDS = ("stamp_manual", "stamp_angle", "stamp_shift_x", "stamp_shift_y")
+STAMP_FIELDS = ("show_stamp", *PLACEMENT_FIELDS)
 # the same limits are drawn by the dialog (public/js/letter_stamp.js)
 STAMP_RANGES = {
-	"stamp_size_mm": (20, 60),
-	"stamp_x_mm": (-80, 80),
-	"stamp_y_mm": (-80, 80),
-	"stamp_rotation": (-180, 180),
+	"stamp_angle": (-180, 180),
+	"stamp_shift_x": (-80, 80),
+	"stamp_shift_y": (-80, 80),
 }
 IMAGE_SIGNATURES = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff"}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
 MAX_IMAGE_RATIO = 4
-PRINT_WIDTH_PX = 700  # 60 mm, the widest stamp, at about 300 dpi
+PRINT_WIDTH_PX = 700  # 44 mm, the width of the stamp, at about 400 dpi
 
 
-def validate_ranges(doc, prefix: str = ""):
+def validate_ranges(letter):
 	for field, (low, high) in STAMP_RANGES.items():
-		value = flt(doc.get(prefix + field))
-		if not low <= value <= high:
+		if not low <= flt(letter.get(field)) <= high:
 			frappe.throw(
-				_("{0} must be between {1} and {2}.").format(_(doc.meta.get_label(prefix + field)), low, high)
+				_("{0} must be between {1} and {2}.").format(_(letter.meta.get_label(field)), low, high)
 			)
 
 
-def get_defaults() -> dict:
+def set_default_stamp(letter):
+	"""A new letter shows the stamp when the Settings say so, whatever was sent: a manager changes it on the saved draft.
+	Without a stamp image it does not ask for one, or the stamp would appear on it when the image is added later."""
 	settings = frappe.get_cached_doc(SETTINGS)
-	values = {field: flt(settings.get(f"default_{field}")) for field in STAMP_RANGES}
-	# without a stamp image a letter does not ask for one: it would appear on the letter when the image is added later
-	show = settings.default_show_stamp and settings.company_stamp
-	return {"show_stamp": 1 if show else 0, **values}
+	letter.show_stamp = 1 if settings.default_show_stamp and settings.company_stamp else 0
 
 
-def set_placement(letter):
-	"""A new letter takes the placement of the Settings. No size means that nobody chose a placement, so a letter from
-	before the stamp keeps printing as it did until a manager places the stamp on it. Code that wants a new letter
-	without the stamp gives show_stamp 0 together with a size."""
-	if not flt(letter.stamp_size_mm):
-		if not letter.is_new() and not any(flt(letter.get(field)) for field in STAMP_FIELDS):
-			return
-		for field, value in get_defaults().items():
-			if not flt(letter.get(field)) and (field != "show_stamp" or letter.is_new()):
-				letter.set(field, value)
-	validate_ranges(letter)
+def sijill_stamp_placement(letter) -> dict:
+	"""Angle in degrees and shift in millimetres (Jinja: sijill_stamp_placement). Automatic placement turns and shifts the
+	stamp a little by the last three digits of the letter number, so it differs from letter to letter and stays the
+	same on every print of one letter."""
+	if cint(letter.get("stamp_manual")):
+		return {
+			"angle": flt(letter.get("stamp_angle")),
+			"shift_x": flt(letter.get("stamp_shift_x")),
+			"shift_y": flt(letter.get("stamp_shift_y")),
+		}
+	number = cint((letter.get("name") or "")[-3:])
+	return {"angle": number % 17 - 8, "shift_x": number % 9 - 4, "shift_y": 0}
 
 
 def get_image_type(content) -> str | None:
@@ -94,6 +93,8 @@ def get_company_stamp() -> str:
 		name = frappe.db.get_value(
 			"File", {"file_url": file_url, "attached_to_doctype": SETTINGS, "is_private": 1}
 		)
+		if not name:
+			raise frappe.DoesNotExistError
 		content = make_print_image(frappe.get_doc("File", name).get_content())
 	except Exception:
 		# a letter still prints when the file is gone, and whoever prints it is not shown the file's address
@@ -135,12 +136,6 @@ def _get_letter(name: str):
 
 
 @frappe.whitelist(methods=["GET"])
-def get_stamp_defaults() -> dict:
-	frappe.only_for(STAMP_ROLES)
-	return get_defaults()
-
-
-@frappe.whitelist(methods=["GET"])
 def get_stamp_preview(name: str) -> dict:
 	"""What the Adjust Stamp dialog draws: the letter's own print without the stamp, and the stamp beside it."""
 	from frappe.www.printview import get_html_and_style
@@ -156,30 +151,26 @@ def get_stamp_preview(name: str) -> dict:
 		)
 	finally:
 		frappe.flags.sijill_stamp_override = None
-	defaults = get_defaults()
-	placed = flt(letter.stamp_size_mm)
 	return {
 		"html": printed["html"],
 		"style": printed["style"],
 		"stamp": get_company_stamp(),
-		"defaults": defaults,
-		# a letter that was never given a placement starts from the defaults
-		"placement": {field: flt(letter.get(field)) for field in STAMP_FIELDS} if placed else defaults,
+		"placement": {"show": cint(letter.show_stamp), **sijill_stamp_placement(letter)},
 	}
 
 
 @frappe.whitelist(methods=["POST"])
-def set_stamp_position(name: str, show: int, x: float, y: float, rotation: float, size: float):
-	"""Place the stamp on a draft or approved letter. Nothing else in the letter changes, and the change is kept in the
-	letter's history."""
+def set_stamp_position(name: str, show: int, angle: float, shift_x: float, shift_y: float):
+	"""Place the stamp by hand on a draft or approved letter. Nothing else in the letter changes, and the change is kept
+	in the letter's history."""
 	letter = _get_letter(name)
 	letter.update(
 		{
 			"show_stamp": 1 if cint(show) else 0,
-			"stamp_size_mm": flt(size),
-			"stamp_x_mm": flt(x),
-			"stamp_y_mm": flt(y),
-			"stamp_rotation": flt(rotation),
+			"stamp_manual": 1,
+			"stamp_angle": flt(angle),
+			"stamp_shift_x": flt(shift_x),
+			"stamp_shift_y": flt(shift_y),
 		}
 	)
 	validate_ranges(letter)

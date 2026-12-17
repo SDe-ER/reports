@@ -5,12 +5,11 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from sijill.correspondence.stamp import MAX_IMAGE_BYTES, make_print_image, validate_ranges
+from sijill.correspondence.stamp import MAX_IMAGE_BYTES, make_print_image
 
 
 class CorrespondenceSettings(Document):
 	def validate(self):
-		validate_ranges(self, prefix="default_")
 		if self.company_stamp and self.has_value_changed("company_stamp"):
 			self.validate_company_stamp()
 

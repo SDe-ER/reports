@@ -1,25 +1,15 @@
 // Copyright (c) 2026, SDCE and contributors
 // For license information, please see license.txt
 
-// The Adjust Stamp dialog of an Outgoing Letter: the letter's own print with the company stamp on top, to drag, turn
-// and resize with a mouse or a finger. Positions are millimetres on the paper, counted from the centre of the stamp
-// cell (right and down are positive), exactly as the print format uses them (see sijill/correspondence/stamp.py).
+// The Adjust Stamp dialog of an Outgoing Letter: the letter's own print with the company stamp on top, to drag and turn
+// with a mouse or a finger. Saving places the stamp by hand: it writes the same fields as the form (Manual Stamp
+// Placement, angle and shifts), with the same signs. See sijill/correspondence/stamp.py and the print format.
 frappe.provide("sijill.letters");
 
 sijill.letters.STAMP_ROLES = ["Correspondence Manager", "System Manager"];
 sijill.letters.STAMP_METHODS = "sijill.correspondence.stamp";
 
 sijill.letters.can_place_stamp = () => frappe.user.has_role(sijill.letters.STAMP_ROLES);
-
-// a new letter starts with the placement of Correspondence Settings
-sijill.letters.set_stamp_defaults = async function (frm) {
-	if (!frm.is_new() || frm.doc.stamp_size_mm || !sijill.letters.can_place_stamp()) return;
-	const name = frm.doc.name;
-	const r = await frappe.call({ method: `${sijill.letters.STAMP_METHODS}.get_stamp_defaults`, type: "GET" });
-	if (r.message && frm.doc.name === name && frm.is_new() && !frm.doc.stamp_size_mm) {
-		await frm.set_value(r.message);
-	}
-};
 
 sijill.letters.adjust_stamp = async function (frm) {
 	if (frm.is_dirty()) {
@@ -48,20 +38,11 @@ sijill.letters.StampDialog = class {
 		this.PX_PER_MM = 96 / 25.4;
 		this.PAGE_MM = 210;
 		this.MARGIN_MM = 15; // side margins of the PDF
-		this.LIMITS = { size: [20, 60], x: [-80, 80], y: [-80, 80], rotation: [-180, 180] };
+		this.STAMP_MM = 44; // width of the stamp in the print
+		this.LIMITS = { angle: [-180, 180], shift_x: [-80, 80], shift_y: [-80, 80] };
 		this.scale = 1;
 		this.make();
-		this.set(this.from_fields(data.placement));
-	}
-
-	from_fields(values) {
-		return {
-			show: values.show_stamp ? 1 : 0,
-			size: values.stamp_size_mm,
-			x: values.stamp_x_mm,
-			y: values.stamp_y_mm,
-			rotation: values.stamp_rotation,
-		};
+		this.set(data.placement);
 	}
 
 	make() {
@@ -71,8 +52,6 @@ sijill.letters.StampDialog = class {
 			fields: [{ fieldname: "stage", fieldtype: "HTML" }],
 			primary_action_label: __("Save"),
 			primary_action: () => this.save(),
-			secondary_action_label: __("Reset to Default Placement"),
-			secondary_action: () => this.set(this.from_fields(this.data.defaults)),
 		});
 		this.$body = $(`
 			<div class="sjl-stamp">
@@ -97,10 +76,8 @@ sijill.letters.StampDialog = class {
 				<div class="sjl-view" dir="ltr"><div class="sjl-page"></div></div>
 				<div class="sjl-controls">
 					<label><input type="checkbox" class="sjl-show"> ${__("Show Stamp")}</label>
-					<label>${__("Stamp Size (mm)")}: <bdi class="sjl-size-text"></bdi>
-						<input type="range" dir="ltr" class="sjl-size" min="20" max="60" step="0.5"></label>
-					<label>${__("Stamp Rotation (degrees)")}: <bdi class="sjl-rotation-text"></bdi>
-						<input type="range" dir="ltr" class="sjl-rotation" min="-180" max="180" step="1"></label>
+					<label>${__("Stamp Angle (degrees)")}: <bdi class="sjl-angle-text"></bdi>
+						<input type="range" dir="ltr" class="sjl-angle" min="-180" max="180" step="1"></label>
 				</div>
 			</div>`).appendTo(this.dialog.get_field("stage").$wrapper.empty());
 		this.$view = this.$body.find(".sjl-view");
@@ -127,7 +104,7 @@ sijill.letters.StampDialog = class {
 		this.iframe.srcdoc = `<!DOCTYPE html><html dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8">
 			<link rel="stylesheet" href="${css}"><style>${this.data.style || ""}</style>
 			<style>html, body { margin: 0; background: #fff; overflow: hidden; }
-			body { padding: 10mm ${this.MARGIN_MM}mm; box-sizing: border-box; }</style></head>
+			body { padding: 10mm ${this.MARGIN_MM}mm 50mm; box-sizing: border-box; }</style></head>
 			<body><div class="print-format">${this.data.html}</div></body></html>`;
 		this.$page.append(this.iframe);
 	}
@@ -144,23 +121,27 @@ sijill.letters.StampDialog = class {
 			.hide()
 			.appendTo(this.$page);
 		this.track(this.$mark.get(0), (event, start) => ({
-			x: start.value.x + (event.clientX - start.x) / this.px(),
-			y: start.value.y + (event.clientY - start.y) / this.px(),
+			shift_x: start.value.shift_x + (event.clientX - start.x) / this.px(),
+			shift_y: start.value.shift_y + (event.clientY - start.y) / this.px(),
 		}));
 		this.track(this.$mark.find(".sjl-turn").get(0), (event) => {
 			const page = this.$page.get(0).getBoundingClientRect();
-			const x = event.clientX - page.left - this.centre.x * this.scale - this.value.x * this.px();
-			const y = event.clientY - page.top - this.centre.y * this.scale - this.value.y * this.px();
+			const mark = this.$mark.get(0); // its offsets leave the rotation out
+			const x = event.clientX - page.left - mark.offsetLeft;
+			const y = event.clientY - page.top - mark.offsetTop - mark.offsetHeight / 2;
 			// the handle stands above the stamp
 			const angle = Math.round((Math.atan2(y, x) * 180) / Math.PI + 90);
-			return { rotation: angle > 180 ? angle - 360 : angle };
+			return { angle: angle > 180 ? angle - 360 : angle };
 		});
 		const STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 		this.$mark.on("keydown", (event) => {
 			const step = STEPS[event.key];
 			if (!step) return;
 			event.preventDefault();
-			this.set({ x: this.value.x + step[0] * 0.5, y: this.value.y + step[1] * 0.5 });
+			this.set({
+				shift_x: this.value.shift_x + step[0] * 0.5,
+				shift_y: this.value.shift_y + step[1] * 0.5,
+			});
 		});
 	}
 
@@ -187,10 +168,7 @@ sijill.letters.StampDialog = class {
 
 	bind_controls() {
 		this.$show = this.$body.find(".sjl-show").on("change", () => this.set({ show: this.$show.prop("checked") ? 1 : 0 }));
-		this.$size = this.$body.find(".sjl-size").on("input", () => this.set({ size: flt(this.$size.val()) }));
-		this.$rotation = this.$body
-			.find(".sjl-rotation")
-			.on("input", () => this.set({ rotation: flt(this.$rotation.val()) }));
+		this.$angle = this.$body.find(".sjl-angle").on("input", () => this.set({ angle: flt(this.$angle.val()) }));
 	}
 
 	// screen pixels of one millimetre on the paper
@@ -202,21 +180,18 @@ sijill.letters.StampDialog = class {
 		const doc = this.iframe.contentDocument;
 		const cells = this.loaded && doc ? doc.querySelectorAll(".cpf > .sign td") : [];
 		const width = this.$view.get(0).clientWidth;
-		if (!cells.length || !width) {
-			this.centre = this.centre || { x: 0, y: 0 };
-			return;
-		}
+		if (!cells.length || !width) return;
 		this.scale = width / (this.PAGE_MM * this.PX_PER_MM);
 		const height = doc.body.scrollHeight;
 		this.iframe.style.height = `${height}px`;
 		this.iframe.style.transform = `scale(${this.scale})`;
 		this.$page.css({ width, height: height * this.scale });
 		const cell = cells[cells.length - 1].getBoundingClientRect();
-		this.centre = { x: cell.left + cell.width / 2, y: cell.top + cell.height / 2 };
+		this.cell = { centre: cell.left + cell.width / 2, top: cell.top };
 		this.draw();
 		if (!this.scrolled) {
 			this.scrolled = true;
-			this.$view.scrollTop(this.centre.y * this.scale - this.$view.height() / 2);
+			this.$view.scrollTop(this.cell.top * this.scale + (this.STAMP_MM * this.px() - this.$view.height()) / 2);
 		}
 	}
 
@@ -230,19 +205,18 @@ sijill.letters.StampDialog = class {
 	}
 
 	draw() {
-		const { show, size, x, y, rotation } = this.value || {};
 		if (!this.value) return;
+		const { show, angle, shift_x, shift_y } = this.value;
 		this.$show.prop("checked", !!show);
-		this.$size.val(size);
-		this.$rotation.val(rotation);
-		this.$body.find(".sjl-size-text").text(size);
-		this.$body.find(".sjl-rotation-text").text(rotation);
-		if (!this.loaded || !this.centre) return;
+		this.$angle.val(angle);
+		this.$body.find(".sjl-angle-text").text(angle);
+		if (!this.cell) return;
+		// as in the print: it starts 17mm + 5mm left of the middle of the cell, half its width, and 2mm above the cell
 		this.$mark.toggle(!!show).css({
-			left: this.centre.x * this.scale + x * this.px(),
-			top: this.centre.y * this.scale + y * this.px(),
-			width: size * this.px(),
-			transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+			left: this.cell.centre * this.scale + shift_x * this.px(),
+			top: this.cell.top * this.scale + (shift_y - 2) * this.px(),
+			width: this.STAMP_MM * this.px(),
+			transform: `translateX(-50%) rotate(${angle}deg)`,
 		});
 	}
 

@@ -18,10 +18,6 @@ frappe.ui.form.on("Outgoing Letter", {
 		}));
 	},
 
-	onload(frm) {
-		sijill.letters.set_stamp_defaults(frm);
-	},
-
 	refresh(frm) {
 		sijill.letters.setup_editor(frm, "body");
 		if (frm.doc.docstatus === 0 && frm.doc.letter_template) {
