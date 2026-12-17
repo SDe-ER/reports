@@ -60,6 +60,11 @@ class TestLetterStamp(ERPNextTestSuite):
 		self.settings.company_stamp = make_file(self.image).file_url
 		self.settings.save()
 
+	def set_default(self, show):
+		self.settings.reload()
+		self.settings.default_show_stamp = show
+		self.settings.save()
+
 	def make_old_letter(self, submit=True):
 		"""A letter as the migration leaves it: the new columns hold zero."""
 		letter = make_letter()
@@ -137,9 +142,7 @@ class TestLetterStamp(ERPNextTestSuite):
 		self.assertEqual(placement(make_letter()), NEW)
 		with self.set_user(USER):
 			self.assertEqual(placement(make_letter()), NEW)
-		self.settings.reload()
-		self.settings.default_show_stamp = 0
-		self.settings.save()
+		self.set_default(0)
 		letter = make_letter(show_stamp=1)
 		self.assertFalse(letter.show_stamp)
 		letter.show_stamp = 1
@@ -147,17 +150,16 @@ class TestLetterStamp(ERPNextTestSuite):
 		letter.reload()
 		self.assertTrue(letter.show_stamp)
 
-	def test_amended_letter_keeps_the_choice_of_the_first(self):
-		for show in (0, 1):
+	def test_amended_letter_stays_without_the_stamp(self):
+		for default, show, expected in ((1, 0, 0), (1, 1, 1), (0, 1, 0)):
 			letter = approve(make_letter())
 			self.place(letter.name, show=show)
 			letter.reload()
-			apply_workflow(letter.as_dict(), "Cancel")
-			amended = frappe.copy_doc(frappe.get_doc("Outgoing Letter", letter.name))
-			amended.amended_from = letter.name
-			amended.workflow_state = None
-			amended.insert()
-			self.assertEqual(amended.show_stamp, show)
+			amended = frappe.copy_doc(apply_workflow(letter.as_dict(), "Cancel"))
+			amended.update({"docstatus": 0, "amended_from": letter.name})
+			self.set_default(default)
+			self.assertEqual(amended.insert().show_stamp, expected)
+			self.set_default(1)
 
 	def test_automatic_placement_follows_the_letter_number(self):
 		for name, angle, shift_x in (
@@ -312,7 +314,7 @@ class TestLetterStamp(ERPNextTestSuite):
 			(stamp.set_stamp_position, "POST"),
 			(stamp.get_stamp_preview, "GET"),
 		):
-			self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[method], [verb])
+			self.assertEqual(list(frappe.allowed_http_methods_for_whitelisted_func[method]), [verb])
 			self.assertNotIn(method, frappe.guest_methods)
 
 	# --- print --------------------------------------------------------------------------------------------------------
@@ -344,7 +346,15 @@ class TestLetterStamp(ERPNextTestSuite):
 			)
 			self.assertIn(self.data_uri, print_letter(letter))
 			apply_workflow(frappe.get_doc("Outgoing Letter", letter.name).as_dict(), "Cancel")
-			self.assertNotIn(self.data_uri, print_letter(letter))
+			# a site can allow the print of cancelled documents
+			html = get_html_and_style(
+				"Outgoing Letter",
+				name=letter.name,
+				print_format="Outgoing Letter",
+				settings={"allow_print_for_cancelled": 1},
+			)["html"]
+			self.assertIn('<table class="sign">', html)
+			self.assertNotIn(self.data_uri, html)
 
 	def test_print_never_holds_the_address_of_the_file(self):
 		printed = print_letter(approve(make_letter()))
@@ -426,9 +436,9 @@ class TestLetterStamp(ERPNextTestSuite):
 			{"letter_no", "letter_date", "party_name", "issuer", "valid"},
 		)
 		self.addCleanup(setattr, frappe.local, "request", getattr(frappe.local, "request", None))
-		self.addCleanup(frappe.form_dict.pop, "token", None)
-		frappe.form_dict.token = letter.verification_token
 		with self.set_user("Guest"):
+			# set_user clears the form values
+			frappe.local.form_dict = frappe._dict(token=letter.verification_token)
 			page = get_html_for_route("/letter_verify")
 		self.assertIn(letter.name, page)
 		self.assertNotIn("data:image/png", page)
