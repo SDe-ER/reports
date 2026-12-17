@@ -37,8 +37,7 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
 ## Printing, sending and verifying
 
 - The **Outgoing Letter** print format follows the letter's language and the company letter head.
-- **Send by email** from the letter: the letter is marked **Sent**. If it was already delivered another way, that
-  delivery record is kept.
+- Record how the letter went out with **Mark as Sent** (by hand, courier, fax and so on).
 - **Mark as Sent**, **Attach Signed Copy** and **Archive** are open to Correspondence Users on approved letters.
 - Every approved letter prints a QR code. It opens the page `/letter_verify`, which shows only the letter number,
   date, recipient, issuer and whether the letter is valid or was cancelled. The QR carries a random code, not the
@@ -54,18 +53,6 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
   shows **Replied**.
 - Letters can be linked to a **Project** and a **Contract**, and appear on the dashboards of the Project, Contract,
   Customer and Supplier.
-
-## Letters that arrive by email
-
-- When the company mailbox is set up as an incoming Email Account, the emails it receives appear under
-  **Incoming Emails** in the Correspondence sidebar. Which users see them follows Frappe's own email rights.
-- Open an email that is a real letter and press **Register as Incoming Letter**. A draft Incoming Letter is made with
-  the sender, subject, date, text and attachments of the email, and the sender's Customer, Supplier or Employee when
-  exactly one has that address. Review it, add the sender's number and submit it as usual. Pressing the button again
-  opens the same letter.
-- The email's PDF, or else its first attached document or image, becomes the **Scanned Letter**. Fill in **Company** and
-  **From** when they are empty. Emails marked Spam or Trash are not listed.
-- The email shows on the letter's timeline, and the letter shows **Source Email**.
 
 ## Templates and letter types
 

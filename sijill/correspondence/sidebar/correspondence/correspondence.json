@@ -45,19 +45,6 @@
   {
    "child": 0,
    "collapsible": 1,
-   "filters": "[[\"Communication\", \"communication_type\", \"=\", \"Communication\"], [\"Communication\", \"communication_medium\", \"=\", \"Email\"], [\"Communication\", \"sent_or_received\", \"=\", \"Received\"], [\"Communication\", \"email_status\", \"not in\", \"Spam,Trash\"]]",
-   "icon": "mail",
-   "indent": 0,
-   "keep_closed": 0,
-   "label": "Incoming Emails",
-   "link_to": "Communication",
-   "link_type": "DocType",
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "child": 0,
-   "collapsible": 1,
    "icon": "settings",
    "indent": 0,
    "keep_closed": 0,
@@ -90,7 +77,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-16 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "Correspondence",
  "name": "Correspondence",

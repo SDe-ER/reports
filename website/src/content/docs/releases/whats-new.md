@@ -14,6 +14,12 @@ upgraded.
 
 ## Next release
 
+### Letters without email (version 0.3.1)
+
+- The Sijill home page shows shortcuts to outgoing letters, incoming letters and templates, and a Correspondence card.
+- Letters are registered by hand: each gets its number, and an incoming letter keeps its scanned copy and notes. The
+  email buttons and the Incoming Emails list are gone from the letter screens.
+
 ### Correspondence in the sidebar and email (version 0.3.0)
 
 - **Correspondence** has its own sidebar and its own tile on the desktop, and the Sijill and Correspondence icons now
