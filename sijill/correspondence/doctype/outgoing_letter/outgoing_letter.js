@@ -18,10 +18,17 @@ frappe.ui.form.on("Outgoing Letter", {
 		}));
 	},
 
+	onload(frm) {
+		sijill.letters.set_stamp_defaults(frm);
+	},
+
 	refresh(frm) {
 		sijill.letters.setup_editor(frm, "body");
 		if (frm.doc.docstatus === 0 && frm.doc.letter_template) {
 			frm.add_custom_button(__("Apply Template"), () => confirm_template(frm));
+		}
+		if (!frm.is_new() && frm.doc.docstatus < 2 && sijill.letters.can_place_stamp()) {
+			frm.add_custom_button(__("Adjust Stamp"), () => sijill.letters.adjust_stamp(frm));
 		}
 		if (frm.doc.docstatus === 1 && frm.perm[0]?.write) {
 			frm.add_custom_button(__("Attach Signed Copy"), () => attach_signed_copy(frm));

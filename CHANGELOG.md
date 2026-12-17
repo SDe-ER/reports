@@ -6,6 +6,24 @@ All notable changes to Sijill are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-17
+
+### Added
+- Company stamp on Outgoing Letters. Correspondence Settings (new, for Correspondence Managers and System Managers)
+  holds the stamp image as a private file, and the placement that new letters start with.
+- Outgoing Letter has a Stamp section: show the stamp, its size, shift and rotation. A Correspondence Manager can
+  change these five fields on a draft and on an approved letter, and nothing else of an approved letter changes.
+  Every change is in the letter's history. Correspondence Users see the values but cannot change them.
+- Adjust Stamp on the letter opens its print with the stamp on it: drag it, turn it and resize it with a mouse or a
+  finger.
+- The Outgoing Letter print draws the stamp on approved letters only, centred on the stamp cell and moved by the
+  letter's values, without adding a page. The image is inside the print; the print does not hold the file's address.
+  The public verification page does not show the stamp.
+
+### Changed
+- An approved letter is always printed as it was saved. A changed copy sent to the print page is not printed.
+- Letters from before 0.3.2 carry no stamp and print as before, until a manager places the stamp on them.
+
 ## [0.3.1] - 2026-12-16
 
 ### Fixed

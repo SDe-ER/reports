@@ -49,6 +49,13 @@
   "column_break_signature",
   "signatory_designation",
   "letter_head",
+  "section_stamp",
+  "show_stamp",
+  "stamp_size_mm",
+  "stamp_rotation",
+  "column_break_stamp",
+  "stamp_x_mm",
+  "stamp_y_mm",
   "section_delivery",
   "sent_via",
   "sent_on",
@@ -358,6 +365,64 @@
    "print_hide": 1
   },
   {
+   "fieldname": "section_stamp",
+   "fieldtype": "Section Break",
+   "label": "Stamp",
+   "collapsible": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "show_stamp",
+   "fieldtype": "Check",
+   "label": "Show Stamp",
+   "default": "0",
+   "description": "Printed only on the approved letter.",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stamp_size_mm",
+   "fieldtype": "Float",
+   "label": "Stamp Size (mm)",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stamp_rotation",
+   "fieldtype": "Float",
+   "label": "Stamp Rotation (degrees)",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "column_break_stamp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "stamp_x_mm",
+   "fieldtype": "Float",
+   "label": "Stamp Shift Right (mm)",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "stamp_y_mm",
+   "fieldtype": "Float",
+   "label": "Stamp Shift Down (mm)",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "permlevel": 1,
+   "print_hide": 1
+  },
+  {
    "fieldname": "section_delivery",
    "fieldtype": "Section Break",
    "label": "Delivery and Archive",
@@ -418,7 +483,7 @@
    "link_fieldname": "reply_letter"
   }
  ],
- "modified": "2026-12-15 20:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Correspondence",
  "name": "Outgoing Letter",
@@ -464,6 +529,23 @@
    "report": 1,
    "share": 1,
    "write": 1,
+   "role": "Correspondence User"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "write": 1,
+   "role": "Correspondence Manager"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
    "role": "Correspondence User"
   }
  ],

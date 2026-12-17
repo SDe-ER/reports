@@ -921,3 +921,84 @@ msgstr "{0} {1} غير موجود أو ليس لديك صلاحية عليه."
 
 msgid "These files of the email were not copied to the letter: {0}"
 msgstr "لم تُنسخ ملفات البريد التالية إلى الخطاب: {0}"
+
+msgid "Correspondence Settings"
+msgstr "إعدادات المراسلات"
+
+msgid "Stamp"
+msgstr "الختم"
+
+msgid "Company Stamp"
+msgstr "ختم الشركة"
+
+msgid "PNG or JPEG, best with a transparent background. Kept as a private file and printed only on approved letters."
+msgstr "صورة PNG أو JPEG، والأفضل بخلفية شفافة. تُحفظ كملف خاص وتُطبع على الخطابات المعتمدة فقط."
+
+msgid "Show Stamp on New Letters"
+msgstr "إظهار الختم على الخطابات الجديدة"
+
+msgid "Default Stamp Placement"
+msgstr "موضع الختم الافتراضي"
+
+msgid "New letters start with these values. Each letter can be changed with Adjust Stamp."
+msgstr "تبدأ الخطابات الجديدة بهذه القيم، ويمكن تغيير كل خطاب من زر ضبط الختم."
+
+msgid "Stamp Size (mm)"
+msgstr "حجم الختم (مم)"
+
+msgid "Stamp Rotation (degrees)"
+msgstr "دوران الختم (درجة)"
+
+msgid "Stamp Shift Right (mm)"
+msgstr "إزاحة الختم لليمين (مم)"
+
+msgid "Stamp Shift Down (mm)"
+msgstr "إزاحة الختم لأسفل (مم)"
+
+msgid "20 to 60"
+msgstr "من 20 إلى 60"
+
+msgid "-180 to 180"
+msgstr "من -180 إلى 180"
+
+msgid "-80 to 80. A negative value moves it left."
+msgstr "من -80 إلى 80. القيمة السالبة تحركه لليسار."
+
+msgid "-80 to 80. A negative value moves it up."
+msgstr "من -80 إلى 80. القيمة السالبة تحركه لأعلى."
+
+msgid "Show Stamp"
+msgstr "إظهار الختم"
+
+msgid "Printed only on the approved letter."
+msgstr "يُطبع على الخطاب المعتمد فقط."
+
+msgid "Adjust Stamp"
+msgstr "ضبط الختم"
+
+msgid "Reset to Default Placement"
+msgstr "الرجوع للموضع الافتراضي"
+
+msgid "Drag the stamp to move it and use the round handle to turn it."
+msgstr "اسحب الختم لتحريكه واستخدم المقبض الدائري لتدويره."
+
+msgid "Save the letter before you adjust its stamp."
+msgstr "احفظ الخطاب قبل ضبط الختم."
+
+msgid "Add the company stamp in {0} first."
+msgstr "أضف ختم الشركة في {0} أولاً."
+
+msgid "{0} must be between {1} and {2}."
+msgstr "يجب أن يكون {0} بين {1} و{2}."
+
+msgid "Letter {0} is cancelled."
+msgstr "الخطاب {0} ملغي."
+
+msgid "Upload the company stamp as a private file."
+msgstr "ارفع ختم الشركة كملف خاص."
+
+msgid "The company stamp must be a PNG or JPEG image."
+msgstr "يجب أن يكون ختم الشركة صورة PNG أو JPEG."
+
+msgid "The company stamp must be smaller than {0} MB."
+msgstr "يجب أن يكون حجم ملف ختم الشركة أقل من {0} ميجابايت."

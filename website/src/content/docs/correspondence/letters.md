@@ -43,6 +43,18 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
   date, recipient, issuer and whether the letter is valid or was cancelled. The QR carries a random code, not the
   letter number.
 
+## The company stamp
+
+- A Correspondence Manager adds the stamp image and its usual size and position in **Correspondence Settings**. A PNG
+  with a transparent background gives the best result. The image is kept as a private file.
+- New letters take that placement. The stamp is printed only after the letter is approved; drafts and cancelled
+  letters never show it, and neither does the verification page.
+- **Adjust Stamp** on a saved letter shows its print. Drag the stamp to move it, use the round handle or the slider to
+  turn it, and the other slider to resize it. It works with a finger on a phone, and also after approval.
+- The dialog shows the letter as one long page. Keep the stamp near the signature: what goes past the edge of the
+  paper is cut off.
+- Letters written before version 0.3.2 have no stamp until a manager places it.
+
 ## Incoming letters and replies
 
 - Register the sender's number and date. Tick **Reply Required** and set the date a reply is due: a reminder goes to

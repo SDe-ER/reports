@@ -1,0 +1,105 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "section_stamp",
+  "company_stamp",
+  "column_break_stamp",
+  "default_show_stamp",
+  "section_placement",
+  "default_stamp_size_mm",
+  "default_stamp_rotation",
+  "column_break_placement",
+  "default_stamp_x_mm",
+  "default_stamp_y_mm"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_stamp",
+   "fieldtype": "Section Break",
+   "label": "Stamp"
+  },
+  {
+   "fieldname": "company_stamp",
+   "fieldtype": "Attach Image",
+   "label": "Company Stamp",
+   "description": "PNG or JPEG, best with a transparent background. Kept as a private file and printed only on approved letters."
+  },
+  {
+   "fieldname": "column_break_stamp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_show_stamp",
+   "fieldtype": "Check",
+   "label": "Show Stamp on New Letters",
+   "default": "1"
+  },
+  {
+   "fieldname": "section_placement",
+   "fieldtype": "Section Break",
+   "label": "Default Stamp Placement",
+   "description": "New letters start with these values. Each letter can be changed with Adjust Stamp."
+  },
+  {
+   "fieldname": "default_stamp_size_mm",
+   "fieldtype": "Float",
+   "label": "Stamp Size (mm)",
+   "default": "38",
+   "description": "20 to 60"
+  },
+  {
+   "fieldname": "default_stamp_rotation",
+   "fieldtype": "Float",
+   "label": "Stamp Rotation (degrees)",
+   "default": "-8",
+   "description": "-180 to 180"
+  },
+  {
+   "fieldname": "column_break_placement",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_stamp_x_mm",
+   "fieldtype": "Float",
+   "label": "Stamp Shift Right (mm)",
+   "default": "0",
+   "description": "-80 to 80. A negative value moves it left."
+  },
+  {
+   "fieldname": "default_stamp_y_mm",
+   "fieldtype": "Float",
+   "label": "Stamp Shift Down (mm)",
+   "default": "0",
+   "description": "-80 to 80. A negative value moves it up."
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-17 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Correspondence",
+ "name": "Correspondence Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "role": "Correspondence Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
