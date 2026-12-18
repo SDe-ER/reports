@@ -56,6 +56,10 @@ cancelled letters cannot be deleted. Incoming letters are numbered the same way 
   It works with a finger on a phone, and fills in the manual placement.
 - The dialog shows the letter as one long page. Keep the stamp near the signature: what goes past the edge of the
   paper is cut off.
+- In the **Outgoing Letter - SDCE** formats the stamp has its own place at the left, above its label, with the QR code at the
+  right. The same angle and shifts apply, but the stamp never covers the text: a shift up stops under the last line, and a
+  shift sideways stops at the margin or the QR code. **Adjust Stamp** shows the standard format, so check the PDF. This
+  layout is made for a round stamp.
 - Letters written before version 0.3.2, or while the Settings have no stamp image, have no stamp until a manager places it.
 - A new image in the Settings replaces the stamp on all letters that show it, old ones too.
 - There is one stamp for the site. With more than one company, clear **Show Stamp** on the letters of the others.

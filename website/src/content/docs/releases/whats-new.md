@@ -14,6 +14,12 @@ upgraded.
 
 ## Next release
 
+### Stamp on the SDCE letter formats
+
+- The formats **Outgoing Letter - SDCE** and **Outgoing Letter - SDCE (English)** print the company stamp and the QR code of
+  an approved letter, and a heading never stays alone at the end of a page. See
+  [Letters](/reports/correspondence/letters/).
+
 ### Company stamp on letters (version 0.3.2)
 
 - Approved outgoing letters can carry the company stamp. Its angle and place are set automatically, or by hand in the
