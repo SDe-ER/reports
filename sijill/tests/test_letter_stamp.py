@@ -21,6 +21,7 @@ from sijill.sijill.report.ksa_vat_return.test_ksa_vat_return import make_company
 from sijill.tests.test_correspondence import MANAGER, USER, approve, make_letter, make_user
 
 SETTINGS = "Correspondence Settings"
+SDCE_FORMATS = {"Outgoing Letter - SDCE": "rtl", "Outgoing Letter - SDCE (English)": "ltr"}
 NEW = {"show_stamp": 1, "stamp_manual": 0, "stamp_angle": 0, "stamp_shift_x": 0, "stamp_shift_y": 0}
 
 
@@ -41,8 +42,8 @@ def placement(letter):
 	return {field: flt(letter.get(field)) for field in stamp.STAMP_FIELDS}
 
 
-def print_letter(letter):
-	return frappe.get_print("Outgoing Letter", letter.name, print_format="Outgoing Letter")
+def print_letter(letter, print_format="Outgoing Letter"):
+	return frappe.get_print("Outgoing Letter", letter.name, print_format=print_format)
 
 
 class TestLetterStamp(ERPNextTestSuite):
@@ -357,6 +358,50 @@ class TestLetterStamp(ERPNextTestSuite):
 			)["html"]
 			self.assertIn('<table class="sign">', html)
 			self.assertNotIn(self.data_uri, html)
+
+	def test_sdce_formats_print_the_stamp_and_the_qr_code(self):
+		for print_format, direction in SDCE_FORMATS.items():
+			draft = make_letter(language="Arabic" if direction == "rtl" else "English")
+			printed = print_letter(draft, print_format)
+			self.assertIn('class="sst"', printed)
+			self.assertNotIn(self.data_uri, printed)
+			self.assertNotIn('class="qr"', printed)
+
+			letter = approve(draft)
+			self.place(letter.name, stamp_angle=-40, stamp_shift_x=5.9, stamp_shift_y=10)
+			printed = print_letter(letter, print_format)
+			self.assertIn(f'class="cpf {direction}"', printed)
+			self.assertNotIn('class="sst"', printed)
+			self.assertEqual(printed.count(self.data_uri), 1)
+			self.assertIn("left: 13.90mm; top: 18.00mm; transform: rotate(-40.00deg)", printed)
+			letter.reload()
+			self.assertIn(verify.sijill_letter_qr(letter.verification_token), printed)
+			self.assertNotIn(self.settings.company_stamp, printed)
+
+			# the stamp stops under the text, at the margin and at the QR code
+			self.place(letter.name, stamp_shift_x=-80, stamp_shift_y=-80)
+			self.assertIn("left: 0.00mm; top: 2.00mm;", print_letter(letter, print_format))
+			self.place(letter.name, stamp_shift_x=80, stamp_shift_y=0)
+			self.assertIn("left: 88.00mm; top: 8.00mm;", print_letter(letter, print_format))
+
+			self.place(letter.name, show=0)
+			printed = print_letter(letter, print_format)
+			self.assertNotIn(self.data_uri, printed)
+			self.assertIn('class="qr"', printed)
+
+	def test_sdce_formats_keep_headings_and_last_lines_together(self):
+		body = (
+			"<p><strong>A heading</strong></p><p><strong>Bold</strong> start of a paragraph</p>"
+			"<p><strong>Attachments</strong></p><ul><li>One</li></ul>"
+		)
+		for print_format in SDCE_FORMATS:
+			printed = print_letter(make_letter(body=body), print_format)
+			self.assertEqual(printed.count('<p class="kwn">'), 2)
+			self.assertIn('<p class="kwn"><strong>A heading</strong></p>', printed)
+			last = printed.split('<div class="close-grp">')[1]
+			self.assertIn("Attachments", last)
+			self.assertIn("One", last)
+			self.assertNotIn("A heading", last)
 
 	def test_print_never_holds_the_address_of_the_file(self):
 		printed = print_letter(approve(make_letter()))

@@ -6,6 +6,19 @@ All notable changes to Sijill are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Two more print formats for Outgoing Letter, kept in the app: "Outgoing Letter - SDCE" follows the letter's language and
+  "Outgoing Letter - SDCE (English)" prints the English fields of a site that has them. On migrate they replace formats
+  of the same names made on the site.
+
+### Fixed
+- Both formats draw the company stamp and the verification QR code of an approved letter. They had only an empty box for a
+  hand-made stamp. Show Stamp, the angle and the shifts are those of the letter. The stamp takes its own room, so it
+  never covers the text, its label, the QR code, the CC line or the footer: a shift up stops under the text and a shift
+  sideways at the margin or the QR code.
+- Both formats keep a bold heading on the page of the text after it, and the last lines of the letter on the page of the
+  stamp.
+
 ## [0.3.2] - 2026-12-17
 
 ### Added
